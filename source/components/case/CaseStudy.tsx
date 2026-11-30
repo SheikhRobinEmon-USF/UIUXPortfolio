@@ -7,6 +7,8 @@ import Cursor from "../home/Cursor";
 import { route, projectArtwork, type Project } from "../../lib/projects";
 import type { System } from "../../lib/systems";
 import type { Tour } from "../play/PlayShell";
+import type { Experiment } from "../../lib/case-studies";
+import { comparisons, variantUrl } from "../../lib/comparisons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -21,6 +23,7 @@ export type CaseContent = {
   identity: string;
   result: string;
   reflection: string;
+  experiment?: Experiment;
 };
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -181,6 +184,84 @@ function Gallery({ slug, name }: { slug: string; name: string }) {
             <img src={shot(n)} alt={`${name} mobile — screen ${i + 1}`} loading="lazy" />
           </motion.figure>
         ))}
+      </div>
+    </section>
+  );
+}
+
+/** A/B comparison panel (CRAVE): both variants live, the hypothesis and the study status. */
+function ExperimentPanel({ slug, e }: { slug: string; e: Experiment }) {
+  const c = comparisons[slug];
+  if (!c) return null;
+  const done = e.study.status === "complete" && e.study.results;
+  return (
+    <section className="c-experiment" aria-labelledby="c-exp-title">
+      <div className="c-exp-head">
+        <span className="eyebrow">Experiment · {c.title}</span>
+        <h2 id="c-exp-title" className="c-lines">{e.question}</h2>
+      </div>
+      <div className="c-exp-variants">
+        {c.variants.map((v) => (
+          <figure key={v.id} className="c-exp-variant">
+            <div className="c-phone small">
+              <Frame src={route(`${variantUrl(slug, v.id)}&embed=1`)} title={`${v.label}`} kind="mobile" />
+            </div>
+            <figcaption>
+              <strong>{v.label}</strong>
+              <span>{v.description}</span>
+              <a href={route(variantUrl(slug, v.id))}>Open {v.short.toLowerCase()} ↗</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="c-exp-grid">
+        <div>
+          <h3>Hypothesis</h3>
+          <p>{e.hypothesis}</p>
+        </div>
+        <div>
+          <h3>What you can now see earlier</h3>
+          <p>{e.earlier}</p>
+        </div>
+        <div>
+          <h3>Remaining trade-off</h3>
+          <p>{e.tradeoff}</p>
+        </div>
+      </div>
+      <div className={`c-exp-study ${done ? "done" : "pending"}`}>
+        <div className="c-exp-status">
+          <span className="c-exp-dot" aria-hidden="true" />
+          <strong>{done ? "Study complete" : "Study status: sessions pending"}</strong>
+          <span>
+            {done
+              ? `${e.study.sampleSize} participants · qualitative findings`
+              : `Planned: ${e.study.sampleSize} volunteers. No results are claimed until the sessions have run.`}
+          </span>
+        </div>
+        <p>{e.study.method}</p>
+        <ol className="c-exp-tasks">
+          {e.study.tasks.map((t) => (
+            <li key={t.name}>
+              <strong>{t.name}</strong> <em>{t.budget}</em>
+              <span>“{t.prompt}”</span>
+            </li>
+          ))}
+        </ol>
+        <h3>What we record</h3>
+        <ul>{e.study.measures.map((m) => <li key={m}>{m}</li>)}</ul>
+        {done && e.study.results ? (
+          <div className="c-exp-results">
+            <h3>Results</h3>
+            <p><b>Correct budget decisions:</b> {e.study.results.correct}</p>
+            <p><b>Time:</b> {e.study.results.time}</p>
+            <h3>Observed friction</h3>
+            <ul>{e.study.results.friction.map((f) => <li key={f}>{f}</li>)}</ul>
+            {e.study.results.quotes?.map((q) => <blockquote key={q}>“{q}”</blockquote>)}
+          </div>
+        ) : (
+          <p className="c-note">Does earlier fee disclosure change budget decisions? Not answered yet — this section will report success counts, time observations and friction once the five sessions are complete.</p>
+        )}
+        <a className="c-source" href={e.script} target="_blank" rel="noreferrer">Study script and log template ↗</a>
       </div>
     </section>
   );
@@ -427,6 +508,8 @@ export default function CaseStudy({
           </Reveal>
         </div>
       </section>
+
+      {content.experiment && <ExperimentPanel slug={project.slug} e={content.experiment} />}
 
       <Journey tour={tour} color={project.color} />
 

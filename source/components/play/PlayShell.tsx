@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { type Project, route } from "../../lib/projects";
-import { resetApp } from "../kit/store";
+import { resetApp, scopeFor, StoreScope } from "../kit/store";
+import { comparisonFor, variantUrl } from "../../lib/comparisons";
 import { ToastHost, Segmented, ease } from "../kit/ui";
 import { Icon } from "../kit/icons";
 import "../kit/kit.css";
 
 export type View = "web" | "mobile";
-export type AppProps = { view: View };
+export type AppProps = { view: View; variant?: string };
 
 const apps: Record<string, ComponentType<AppProps>> = {
   ecommerce: dynamic(() => import("../apps/atelier/App"), { ssr: false }),
@@ -71,6 +72,9 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
   const [epoch, setEpoch] = useState(0);
   const [intro, setIntro] = useState(true);
   const [embed, setEmbed] = useState(false);
+  const [variant, setVariant] = useState<string | null>(null);
+  const compare = comparisonFor(p.slug, variant);
+  const scope = scopeFor(p.slug, compare ? variant : null);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -81,7 +85,10 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
       setIntro(false);
     }
     setHandheld(small.matches);
-    setView(q === "web" || q === "mobile" ? q : small.matches ? "mobile" : "web");
+    // Comparison variants are mobile-only and always open the app view.
+    const c = comparisonFor(p.slug, params.get("compare"));
+    if (c) setVariant(c.variant.id);
+    setView(c ? "mobile" : q === "web" || q === "mobile" ? q : small.matches ? "mobile" : "web");
     const onChange = () => setHandheld(small.matches);
     small.addEventListener("change", onChange);
     const t = setTimeout(() => setIntro(false), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100);
@@ -105,7 +112,16 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
         <Icon name="back" size={16} />
         <span>Case study</span>
       </a>
-      {view && (
+      {view && compare && (
+        <nav className="demo-variants" aria-label="Comparison variant">
+          {compare.comparison.variants.map((v) => (
+            <a key={v.id} href={route(variantUrl(p.slug, v.id))} aria-current={v.id === variant ? "page" : undefined}>
+              {v.short}
+            </a>
+          ))}
+        </nav>
+      )}
+      {view && !compare && (
         <Segmented
           label="Prototype platform"
           className="demo-switch"
@@ -121,7 +137,7 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
         className="demo-reset"
         aria-label="Reset demo data"
         onClick={() => {
-          resetApp(p.slug);
+          resetApp(scope);
           setEpoch((e) => e + 1);
         }}
       >
@@ -155,13 +171,27 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
         <div className="device-stage">
           {!handheld && !embed && (
             <aside className="device-notes device-notes-left">
-              <span className="device-kicker">{p.tag} · iOS concept</span>
+              <span className="device-kicker">{compare ? `Comparison · ${compare.variant.label}` : `${p.tag} · iOS concept`}</span>
               <h1>
                 {p.name}
                 <i>.</i>
               </h1>
-              <p>{p.line}</p>
-              <h2>Flows to try</h2>
+              {compare ? (
+                <div className="device-compare">
+                  <p className="device-compare-q">{compare.comparison.question}</p>
+                  <h2>This variant</h2>
+                  <p>{compare.variant.description}</p>
+                  <h2>Scenario</h2>
+                  <p>{compare.comparison.scenario}</p>
+                  <p className="device-hint">
+                    <Icon name="info" size={15} /> Each variant keeps its own cart and promo. Reset only affects this variant.
+                  </p>
+                </div>
+              ) : (
+                <p>{p.line}</p>
+              )}
+              {!compare && <h2>Flows to try</h2>}
+              {!compare && (
               <ol>
                 {tour.mobile.map((t, i) => (
                   <motion.li key={t} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.05, ease }}>
@@ -170,6 +200,7 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
                   </motion.li>
                 ))}
               </ol>
+              )}
             </aside>
           )}
           <motion.div
@@ -181,7 +212,9 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
             <div className="phone-screen">
               {(!handheld || embed) && <StatusBar />}
               <ToastHost key={`m${epoch}`} className="phone-toasts">
-                <App view="mobile" />
+                <StoreScope.Provider value={compare ? { [p.slug]: scope } : {}}>
+                  <App view="mobile" variant={compare ? variant! : undefined} />
+                </StoreScope.Provider>
               </ToastHost>
               {(!handheld || embed) && <span className="phone-home" aria-hidden="true" />}
             </div>
@@ -195,7 +228,10 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
                 ))}
               </ul>
               <p className="device-hint">
-                <Icon name="info" size={15} /> State is shared with the web version — add something here, then switch to Web.
+                <Icon name="info" size={15} />{" "}
+                {compare
+                  ? "Comparison variants run on their own data, separate from the regular CRAVE prototype."
+                  : "State is shared with the web version — add something here, then switch to Web."}
               </p>
             </aside>
           )}

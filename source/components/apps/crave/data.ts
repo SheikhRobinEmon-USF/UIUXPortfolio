@@ -1,7 +1,8 @@
 "use client";
 
 import { asset } from "../../../lib/projects";
-import { useStore, uid, TODAY } from "../../kit/store";
+import { useContext } from "react";
+import { StoreScope, useStore, uid, TODAY } from "../../kit/store";
 
 export type Option = { name: string; price: number };
 export type Group = { name: string; required: boolean; max: number; options: Option[] };
@@ -267,9 +268,24 @@ const pastOrder: Order = {
   mode: "delivery",
 };
 
+/**
+ * The shared starting point for comparison sessions: the same restaurant,
+ * meal and address in every variant, no promo and no order in progress.
+ */
+export function scenarioCart(): CartLine[] {
+  const b = dishById("buns", "b1");
+  const f = dishById("buns", "s1");
+  return [
+    { key: "b1|Medium|", rid: "buns", dishId: "b1", name: b.name, qty: 1, unit: b.price, choices: ["Medium"], img: b.img, tone: b.tone },
+    { key: "s1|Regular|", rid: "buns", dishId: "s1", name: f.name, qty: 1, unit: f.price, choices: ["Regular"], img: f.img, tone: f.tone },
+  ];
+}
+
 export function useCrave() {
-  const [cart, setCart] = useStore<CartLine[]>("food", "cart", []);
-  const [orders, setOrders] = useStore<Order[]>("food", "orders", [pastOrder]);
+  // Comparison variants run in their own scope ("food~<variant>") with a fixed scenario.
+  const comparing = (useContext(StoreScope).food ?? "").includes("~");
+  const [cart, setCart] = useStore<CartLine[]>("food", "cart", comparing ? scenarioCart() : []);
+  const [orders, setOrders] = useStore<Order[]>("food", "orders", comparing ? [] : [pastOrder]);
   const [addr, setAddr] = useStore<string>("food", "address", "home");
   const [favs, setFavs] = useStore<string[]>("food", "favs", ["fuoco"]);
   const [promo, setPromo] = useStore<string>("food", "promo", "");

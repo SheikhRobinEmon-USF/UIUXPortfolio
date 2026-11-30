@@ -1,5 +1,23 @@
 type Frame = { title: string; rows: string[][] };
+export type Experiment = {
+  hypothesis: string;
+  earlier: string;
+  tradeoff: string;
+  question: string;
+  study: {
+    status: "pending" | "complete";
+    method: string;
+    sampleSize: number;
+    tasks: { name: string; budget: string; prompt: string }[];
+    measures: string[];
+    /** Filled in only from real sessions. */
+    results?: { correct: string; time: string; friction: string[]; quotes?: string[] };
+  };
+  script: string;
+};
+
 type CaseStudy = {
+  experiment?: Experiment;
   concept: string;
   opportunity: string;
   pattern: string;
@@ -161,6 +179,26 @@ export const caseStudies: Record<string, CaseStudy> = {
       "A full order works end to end: required choices block adding until satisfied, carts from different restaurants ask before replacing, checkout explains fees and tips, tracking auto-advances with a moving courier, and delivered orders can be rated and reordered.",
     reflection:
       "Test whether fee explanations reduce checkout abandonment, how long people expect a ‘preparing’ stage to last, and whether the mobile draggable sheet hides too much of the map.",
+    experiment: {
+      question: "Does showing the estimated all-in delivery cost in the mobile cart help people make a budget decision before checkout?",
+      hypothesis:
+        "If the cart shows an estimated delivery total before the optional tip, people will judge whether an order fits their budget correctly at the cart, with fewer surprises and corrections at checkout.",
+      earlier:
+        "The service fee (8% of subtotal), the delivery fee and estimated tax used to appear for the first time at checkout. In variant B they are in the cart, in an expandable breakdown, and any promo is already subtracted. Only the optional courier tip is left for checkout.",
+      tradeoff:
+        "A larger number appears earlier and may discourage some orders, and the cart gains a line to read. The estimate assumes delivery to the saved address: switching to pickup, changing address or adding a tip still changes the final amount.",
+      study: {
+        status: "pending",
+        method: "Five moderated think-aloud sessions with volunteers. Each person completes one task per variant; the order of variants and tasks alternates between sessions.",
+        sampleSize: 5,
+        tasks: [
+          { name: "Task 1 · Good Buns", budget: "$21 before tip", prompt: "You have $21 for tonight's dinner, before any tip. Is the order in your cart within budget? If not, change it until it is, then tell us the total you expect to pay before tip." },
+          { name: "Task 2 · Kumo Ramen", budget: "$20 before tip", prompt: "You have $20 for lunch, before any tip. Order a bowl from Kumo Ramen that fits, then tell us the total you expect to pay before tip." },
+        ],
+        measures: ["Correct budget decision at the cart (yes / no)", "Stated total before tip versus the checkout amount", "Time from opening the cart to the decision", "Observed friction, noted verbatim and anonymised"],
+      },
+      script: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio/blob/main/docs/studies/crave-fee-disclosure.md",
+    },
   },
   stays: {
     concept:
