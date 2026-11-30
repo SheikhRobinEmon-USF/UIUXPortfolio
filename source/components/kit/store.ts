@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 /**
  * Browser-local state shared between every component (and between the web
@@ -18,7 +18,16 @@ function read<T>(key: string, initial: T): T {
   return initial;
 }
 
-export function useStore<T>(app: string, name: string, initial: T) {
+/**
+ * Optional per-app store scopes. A comparison session (for example CRAVE's
+ * fee-disclosure variants) maps its app id to its own namespace so its cart,
+ * promos and reset never leak into the normal prototype or the other variant.
+ */
+export const StoreScope = createContext<Record<string, string>>({});
+export const scopeFor = (app: string, variant?: string | null) => (variant ? `${app}~${variant}` : app);
+
+export function useStore<T>(appId: string, name: string, initial: T) {
+  const app = useContext(StoreScope)[appId] ?? appId;
   const key = `sre:${app}:${name}`;
   // Read synchronously on first render (prototypes are client-only), so a
   // freshly mounted screen sees records written moments ago by another one.
@@ -74,8 +83,8 @@ export function resetApp(app: string) {
 
 /** A tiny navigation stack for in-app screens, with push/pop direction. */
 export type Route = { name: string; params?: Record<string, any> };
-export function useNav(initial: Route) {
-  const [stack, setStack] = useState<Route[]>([initial]);
+export function useNav(initial: Route | Route[]) {
+  const [stack, setStack] = useState<Route[]>(Array.isArray(initial) ? initial : [initial]);
   const [dir, setDir] = useState<1 | -1 | 0>(0);
   const current = stack[stack.length - 1];
   const push = useCallback((name: string, params?: Record<string, any>) => {

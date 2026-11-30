@@ -10,6 +10,7 @@ Seven product-design case studies. Every one ships with a **complete, interactiv
 
 - **Online:** https://sheikhrobinemon-usf.github.io/UIUXPortfolio/
 - **A project directly:** `…/UIUXPortfolio/work/<slug>/` for the case study, `…/UIUXPortfolio/play/<slug>/?view=web` or `?view=mobile` for the prototypes.
+- **CRAVE fee-disclosure comparison:** [A · Subtotal only](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=subtotal) and [B · Estimated delivery total](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=estimate). Each variant has its own demo data and reset; the regular CRAVE prototype is unaffected.
 - **On your computer:** the site in this folder is built for the `/UIUXPortfolio/` path, so serve the repository's parent folder (for example `npx serve ..` from the repository) and open `/UIUXPortfolio/`, or run the source locally (below).
 
 | Slug | Product | Web | Mobile app |
@@ -59,6 +60,7 @@ Tests: `npm run test:static` and `npm test` (Playwright) from `source/`. See [va
 
 - [Master plan](docs/MASTER_PLAN.md) · [Reference analysis](docs/REFERENCE_ANALYSIS.md) · [Product design research](docs/PRODUCT_DESIGN_RESEARCH.md)
 - [Design systems](docs/DESIGN_SYSTEM.md) · [Project status](docs/PROJECT_STATUS.md) · [Validation](docs/VALIDATION.md)
+- [CRAVE fee-disclosure study script](docs/studies/crave-fee-disclosure.md) · [Paid research advisory](docs/CONSULTANCY.md)
 
 ## Licence
 

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useMotionValue, animate } from "motion/react";
 import { Icon } from "../../kit/icons";
 import { Sheet, Qty, Screen, SwipeConfirm, useToast, ease, spring, Empty, Segmented } from "../../kit/ui";
 import { useNav, type Nav } from "../../kit/store";
-import { addresses, cuisines, rest, restaurants, stages, usd, useCrave, type Dish } from "./data";
+import { PROMO, addresses, cuisines, rest, restaurants, stages, usd, useCrave, type Dish } from "./data";
 import { Cover, Customizer, DishImg, StageList, Stars, TrackMap, etaFor } from "./shared";
 
 function RRow({ id, nav, i = 0 }: { id: string; nav: Nav; i?: number }) {
@@ -192,9 +192,96 @@ function RestaurantScreen({ nav, scroller, openDish }: { nav: Nav; scroller: Rea
   );
 }
 
-function CartScreen({ nav }: { nav: Nav }) {
+/** Promo entry in the cart, so both comparison variants can apply the same code. */
+function CartPromo() {
   const s = useCrave();
   const toast = useToast();
+  const [code, setCode] = useState("");
+  const [err, setErr] = useState("");
+  if (s.promo)
+    return (
+      <div className="crm-promo-row applied">
+        <Icon name="tag" size={16} />
+        <span className="grow"><b>{s.promo}</b> applied{s.subtotal < 15 ? " · needs a $15 subtotal" : ` · −${usd(PROMO[s.promo])}`}</span>
+        <button type="button" onClick={() => { s.setPromo(""); toast("Promo removed"); }}>Remove</button>
+      </div>
+    );
+  return (
+    <form
+      className="crm-promo-row"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const c = code.trim().toUpperCase();
+        if (PROMO[c]) {
+          s.setPromo(c);
+          setCode("");
+          setErr("");
+          toast(`${c} applied`, { icon: "tag" });
+        } else setErr("That code isn't valid. Try CRAVE5.");
+      }}
+    >
+      <Icon name="tag" size={16} />
+      <input value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} placeholder="Promo code" aria-label="Promo code" aria-invalid={!!err} aria-describedby={err ? "crm-promo-err" : undefined} />
+      <button type="submit" disabled={!code.trim()}>Apply</button>
+      {err && <small id="crm-promo-err" role="alert">{err}</small>}
+    </form>
+  );
+}
+
+/** Variant B: the estimated all-in delivery cost before the optional tip. */
+function CartEstimate() {
+  const s = useCrave();
+  const [open, setOpen] = useState(false);
+  const f = s.fees("delivery", 0);
+  const a = addresses.find((x) => x.id === s.addr)!;
+  return (
+    <section className="crm-estimate" aria-labelledby="crm-est-title">
+      <div className="crm-estimate-head">
+        <div>
+          <h2 id="crm-est-title">Estimated delivery total</h2>
+          <small>Before optional tip · delivering to {a.label}</small>
+        </div>
+        <span className="crm-estimate-amount" aria-live="polite">
+          <motion.strong key={f.total.toFixed(2)} data-testid="estimate-total" initial={{ y: -8, opacity: 0.2 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
+            {usd(f.total)}
+          </motion.strong>
+        </span>
+      </div>
+      <button type="button" className="crm-estimate-toggle" aria-expanded={open} aria-controls="crm-est-rows" onClick={() => setOpen(!open)}>
+        {open ? "Hide fee breakdown" : "Show fee breakdown"}
+        <Icon name={open ? "up" : "down"} size={16} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.dl id="crm-est-rows" className="crm-estimate-rows" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+            <div><dt>Subtotal</dt><dd>{usd(s.subtotal)}</dd></div>
+            <div><dt>Delivery fee</dt><dd>{f.delivery ? usd(f.delivery) : "Free"}</dd></div>
+            <div><dt>Service fee <small>8% of subtotal</small></dt><dd>{usd(f.service)}</dd></div>
+            <div><dt>Estimated tax</dt><dd>{usd(f.tax)}</dd></div>
+            {f.discount > 0 && <div className="good"><dt>Promo {s.promo}</dt><dd>−{usd(f.discount)}</dd></div>}
+            <div className="muted"><dt>Courier tip</dt><dd>Optional, at checkout</dd></div>
+          </motion.dl>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+function CartScreen({ nav, variant }: { nav: Nav; variant?: string }) {
+  const s = useCrave();
+  const toast = useToast();
+  const summary = useRef<HTMLDivElement>(null);
+  // Embedded in the case study, a comparison cart opens scrolled to its price summary so the variants differ at a glance.
+  useEffect(() => {
+    if (!variant || !new URLSearchParams(location.search).has("embed")) return;
+    // Runs after the screen transition, which resets the scroll position.
+    const t = setTimeout(() => {
+      let el = summary.current?.parentElement ?? null;
+      while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+      el?.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }, 600);
+    return () => clearTimeout(t);
+  }, [variant]);
   if (!s.cart.length)
     return (
       <>
@@ -236,8 +323,19 @@ function CartScreen({ nav }: { nav: Nav }) {
           </div>
         </>
       )}
-      <div className="crm-sum"><span>Subtotal</span><strong>{usd(s.subtotal)}</strong></div>
-      <div className="ph-cta-bar"><button className="ph-btn block" onClick={() => nav.push("checkout")}>Checkout · {usd(s.subtotal)}</button></div>
+      <div ref={summary} />
+      <CartPromo />
+      {variant === "estimate" ? (
+        <>
+          <CartEstimate />
+          <div className="ph-cta-bar"><button className="ph-btn block" onClick={() => nav.push("checkout")}>Checkout · est. {usd(s.fees("delivery", 0).total)}</button></div>
+        </>
+      ) : (
+        <>
+          <div className="crm-sum"><span>Subtotal</span><strong data-testid="cart-subtotal">{usd(s.subtotal)}</strong></div>
+          <div className="ph-cta-bar"><button className="ph-btn block" onClick={() => nav.push("checkout")}>Checkout · {usd(s.subtotal)}</button></div>
+        </>
+      )}
     </div>
   );
 }
@@ -272,9 +370,9 @@ function CheckoutScreen({ nav, openAddr }: { nav: Nav; openAddr: () => void }) {
           <>
             <h3>Courier tip</h3>
             <div className="crm-tips">
-              {[10, 15, 20, 25].map((p) => (
-                <button key={p} aria-pressed={tipPct === p} onClick={() => setTipPct(p)}>
-                  {p}%<small>{usd(Math.round(s.subtotal * p) / 100)}</small>
+              {[0, 10, 15, 20, 25].map((p) => (
+                <button key={p} aria-pressed={tipPct === p} onClick={() => setTipPct(p)} aria-label={p ? `${p}% tip` : "No tip"}>
+                  {p ? `${p}%` : "None"}<small>{usd(Math.round(s.subtotal * p) / 100)}</small>
                 </button>
               ))}
             </div>
@@ -287,9 +385,9 @@ function CheckoutScreen({ nav, openAddr }: { nav: Nav; openAddr: () => void }) {
           {mode === "delivery" && <div><dt>Delivery</dt><dd>{f.delivery ? usd(f.delivery) : "Free"}</dd></div>}
           <div><dt>Service fee</dt><dd>{usd(f.service)}</dd></div>
           <div><dt>Tax</dt><dd>{usd(f.tax)}</dd></div>
-          {mode === "delivery" && <div><dt>Tip</dt><dd>{usd(f.tip)}</dd></div>}
+          {mode === "delivery" && <div><dt>Tip</dt><dd data-testid="co-tip">{usd(f.tip)}</dd></div>}
           {f.discount > 0 && <div><dt>Promo</dt><dd>−{usd(f.discount)}</dd></div>}
-          <div className="total"><dt>Total</dt><dd>{usd(f.total)}</dd></div>
+          <div className="total"><dt>Total</dt><dd data-testid="co-total">{usd(f.total)}</dd></div>
         </dl>
       </div>
       <div className="ph-cta-bar">
@@ -409,8 +507,9 @@ function AccountTab() {
   );
 }
 
-export default function CraveMobile() {
-  const nav = useNav({ name: "home" });
+export default function CraveMobile({ variant }: { variant?: string }) {
+  // Comparison sessions open on the cart, with Home underneath for "Back".
+  const nav = useNav(variant ? [{ name: "home" }, { name: "cart" }] : { name: "home" });
   const s = useCrave();
   const toast = useToast();
   const scroller = useRef<HTMLDivElement>(null);
@@ -431,7 +530,7 @@ export default function CraveMobile() {
           {nav.screen === "orders" && <OrdersTab nav={nav} />}
           {nav.screen === "account" && <AccountTab />}
           {nav.screen === "restaurant" && <RestaurantScreen nav={nav} scroller={scroller} openDish={(d, rid) => setDish({ d, rid })} />}
-          {nav.screen === "cart" && <CartScreen nav={nav} />}
+          {nav.screen === "cart" && <CartScreen nav={nav} variant={variant} />}
           {nav.screen === "checkout" && <CheckoutScreen nav={nav} openAddr={() => setAddr(true)} />}
           {nav.screen === "track" && <TrackScreen nav={nav} />}
         </Screen>

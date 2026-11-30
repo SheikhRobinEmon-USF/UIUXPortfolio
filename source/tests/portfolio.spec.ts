@@ -79,6 +79,21 @@ test.describe("portfolio", () => {
     }
   });
 
+  test("CRAVE case shows the fee-disclosure comparison and its study status", async ({ page }) => {
+    await page.goto("/work/food/");
+    const panel = page.getByRole("region", { name: /estimated all-in delivery cost/ });
+    await panel.scrollIntoViewIfNeeded();
+    await expect(panel.getByRole("link", { name: /Open subtotal only/ })).toHaveAttribute("href", "/play/food/?view=mobile&compare=subtotal");
+    await expect(panel.getByRole("link", { name: /Open estimated total/ })).toHaveAttribute("href", "/play/food/?view=mobile&compare=estimate");
+    await expect(panel.locator('iframe[src*="compare=subtotal&embed=1"]')).toHaveCount(1);
+    await expect(panel.locator('iframe[src*="compare=estimate&embed=1"]')).toHaveCount(1);
+    for (const h of ["Hypothesis", "What you can now see earlier", "Remaining trade-off"]) await expect(panel.getByRole("heading", { name: h })).toBeVisible();
+    await expect(panel).toContainText("sessions pending");
+    await expect(panel).toContainText("5 volunteers");
+    await page.goto("/work/stays/");
+    await expect(page.locator(".c-experiment")).toHaveCount(0);
+  });
+
   test("about and contact render", async ({ page }) => {
     await page.goto("/about/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Sheikh Robin");
@@ -334,5 +349,108 @@ test.describe("mobile app journeys", () => {
     await page.getByRole("button", { name: "Rio" }).click();
     await page.locator(".ph-tabs").getByRole("button", { name: "Clips" }).click();
     await expect(page.locator(".frm-clips")).toBeVisible();
+  });
+});
+
+test.describe("CRAVE fee-disclosure comparison", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const A = "/play/food/?view=mobile&compare=subtotal";
+  const B = "/play/food/?view=mobile&compare=estimate";
+  const money = async (page: Page, id: string) => Number((await page.getByTestId(id).innerText()).replace(/[^0-9.]/g, ""));
+
+  test("both variants load from direct URLs with the same scenario cart", async ({ page }) => {
+    await fresh(page, A);
+    await expect(page.getByRole("navigation", { name: "Comparison variant" }).getByRole("link", { name: /Subtotal only/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".crm-lines li")).toHaveCount(2);
+    await expect(page.getByTestId("cart-subtotal")).toHaveText("$19.00");
+    await expect(page.getByTestId("estimate-total")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Checkout · $19.00" })).toBeVisible();
+
+    await page.goto(B);
+    await expect(page.getByRole("navigation", { name: "Comparison variant" }).getByRole("link", { name: /Estimated/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".crm-lines li")).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "Estimated delivery total" })).toBeVisible();
+    await expect(page.getByText(/Before optional tip/)).toBeVisible();
+    await expect(page.getByTestId("estimate-total")).toHaveText("$21.95");
+    await expect(page.getByTestId("cart-subtotal")).toHaveCount(0);
+    for (const width of [320, 375, 430]) {
+      await page.setViewportSize({ width, height: 812 });
+      const ok = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+      expect(ok, `comparison overflows at ${width}px`).toBeTruthy();
+    }
+  });
+
+  test("variants keep separate stores and reset independently", async ({ page }) => {
+    await fresh(page, A);
+    await page.locator(".crm-lines li").first().getByRole("button", { name: "Increase" }).click();
+    await expect(page.getByTestId("cart-subtotal")).toHaveText("$33.50");
+
+    await page.goto(B);
+    await expect(page.getByTestId("estimate-total")).toHaveText("$21.95");
+    await page.getByRole("button", { name: "Reset demo data" }).click();
+
+    await page.goto(A);
+    await expect(page.getByTestId("cart-subtotal")).toHaveText("$33.50");
+    await page.getByRole("button", { name: "Reset demo data" }).click();
+    await expect(page.getByTestId("cart-subtotal")).toHaveText("$19.00");
+
+    // The ordinary prototype store is untouched by comparison sessions.
+    await page.goto("/play/food/?view=mobile");
+    await expect(page.locator(".crm-cartbar")).toHaveCount(0);
+    const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("sre:food:")));
+    expect(keys.filter((k) => k.endsWith(":cart") || k.endsWith(":promo"))).toEqual([]);
+  });
+
+  test("comparison links and fee breakdown work from the keyboard", async ({ page }) => {
+    await fresh(page, B);
+    const toggle = page.getByRole("button", { name: "Show fee breakdown" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Hide fee breakdown" })).toHaveAttribute("aria-expanded", "true");
+    const rows = page.locator("#crm-est-rows");
+    for (const term of ["Subtotal", "Delivery fee", "Service fee", "Estimated tax", "Courier tip"]) await expect(rows.getByText(term, { exact: false }).first()).toBeVisible();
+    await expect(rows).toContainText("Optional, at checkout");
+
+    const link = page.getByRole("navigation", { name: "Comparison variant" }).getByRole("link", { name: /Subtotal only/ });
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/compare=subtotal/);
+    await expect(page.getByTestId("cart-subtotal")).toHaveText("$19.00");
+  });
+
+  test("estimate matches checkout before tip to the cent for quantities, promo and tips", async ({ page }) => {
+    await fresh(page, B);
+    const check = async (label: string) => {
+      const est = await money(page, "estimate-total");
+      await page.getByRole("button", { name: /^Checkout · est\./ }).click();
+      for (const tip of ["No tip", "15% tip", "25% tip"]) {
+        await page.getByRole("button", { name: tip }).click();
+        const total = await money(page, "co-total");
+        const t = await money(page, "co-tip");
+        if (tip === "No tip") expect(t, label).toBe(0);
+        expect(Math.round((total - t) * 100), `${label} · ${tip}`).toBe(Math.round(est * 100));
+      }
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      return est;
+    };
+
+    expect(await check("scenario")).toBe(21.95);
+
+    await page.locator(".crm-lines li").nth(1).getByRole("button", { name: "Increase" }).click();
+    await page.locator(".crm-lines li").first().getByRole("button", { name: "Increase" }).click();
+    await expect(page.getByTestId("estimate-total")).toHaveText("$43.89");
+    expect(await check("quantities")).toBe(43.89);
+
+    await page.getByRole("textbox", { name: "Promo code" }).fill("NOPE");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page.locator("#crm-promo-err")).toHaveText(/isn.t valid/);
+    await page.getByRole("textbox", { name: "Promo code" }).fill("CRAVE5");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByTestId("estimate-total")).toHaveText("$38.89");
+    await page.getByRole("button", { name: "Show fee breakdown" }).click();
+    await expect(page.locator("#crm-est-rows")).toContainText("CRAVE5");
+    expect(await check("promo")).toBe(38.89);
   });
 });

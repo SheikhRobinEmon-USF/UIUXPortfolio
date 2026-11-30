@@ -1115,3 +1115,43 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Comparison variant switch (replaces the platform switch in A/B sessions) */
+.demo-variants {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.demo-variants a {
+  padding: 7px 14px;
+  border-radius: 99px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.demo-variants a[aria-current="page"] {
+  background: #f4f1ea;
+  color: #111;
+}
+.demo-variants a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.device-compare h2 {
+  margin-top: 22px;
+}
+.device-compare p {
+  margin: 0 0 6px;
+}
+.device-compare-q {
+  font-size: 17px;
+  color: #f4f1ea;
+}
+.handheld .demo-variants a {
+  padding: 6px 10px;
+  font-size: 12px;
+}

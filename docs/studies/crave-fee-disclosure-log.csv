@@ -1,0 +1,11 @@
+participant,order,variant,task,correct_decision,stated_total,checkout_total_before_tip,seconds_to_decision,reached_checkout_to_check,friction,quote
+P1,1,subtotal,T1,,,,,,,
+P1,2,estimate,T2,,,,,,,
+P2,1,estimate,T1,,,,,,,
+P2,2,subtotal,T2,,,,,,,
+P3,1,subtotal,T2,,,,,,,
+P3,2,estimate,T1,,,,,,,
+P4,1,estimate,T2,,,,,,,
+P4,2,subtotal,T1,,,,,,,
+P5,1,subtotal,T1,,,,,,,
+P5,2,estimate,T2,,,,,,,
