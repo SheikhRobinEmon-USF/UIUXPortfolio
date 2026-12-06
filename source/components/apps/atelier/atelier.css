@@ -2918,3 +2918,46 @@
 .atm-order .ph-btn {
   margin-top: 10px;
 }
+
+.at-error-summary {
+  margin-block: 0 24px;
+  padding: 16px 20px;
+  border: 2px solid #a0221b;
+  background: var(--paper);
+  color: #8d1c16;
+  scroll-margin-block: 24px;
+}
+
+.at-error-summary h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.at-error-summary ul {
+  margin: 8px 0 0;
+  padding-inline-start: 22px;
+}
+
+.at-error-summary a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.at-error-summary:focus,
+.at-co-main h2[tabindex]:focus,
+.at-co-main .at-field input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.at-co-main .at-field input {
+  scroll-margin-block: 24px;
+}
+
+.at-co-main .at-field label {
+  color: var(--ink);
+}
