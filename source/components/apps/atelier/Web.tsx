@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useScroll, useTransform, useInView } from "motion/react";
 import { Icon } from "../../kit/icons";
 import { Drawer, Modal, Qty, Reveal, SplitText, useToast, ease, spring, Empty } from "../../kit/ui";
@@ -926,6 +926,11 @@ function QuickView({ p, onClose, go }: { p: Product | null; onClose: () => void;
 
 const steps = ["Information", "Delivery", "Payment"] as const;
 
+const checkoutLabels: Record<string, string> = {
+  email: "Email", first: "First name", address: "Street address", zip: "ZIP code",
+  number: "Card number", exp: "Expiry", cvc: "Security code",
+};
+
 function Checkout({ go }: { go: (p: Page) => void }) {
   const s = useAtelier();
   const [step, setStep] = useState(0);
@@ -934,6 +939,28 @@ function Checkout({ go }: { go: (p: Page) => void }) {
   const [card, setCard] = useState({ number: "", name: "Maya Rivera", exp: "", cvc: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [placing, setPlacing] = useState(false);
+  const errorSummary = useRef<HTMLDivElement>(null);
+  const focusNextHeading = useRef(false);
+  const orderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
+    if (heading && focusNextHeading.current) {
+      focusNextHeading.current = false;
+      heading.focus();
+    }
+  }, []);
+  useEffect(() => {
+    if (Object.keys(errors).length) errorSummary.current?.focus();
+  }, [errors]);
+  useEffect(() => () => {
+    if (orderTimer.current !== null) clearTimeout(orderTimer.current);
+  }, []);
+  function changeStep(destination: number) {
+    if (destination === step) return;
+    setErrors({});
+    focusNextHeading.current = true;
+    setStep(destination);
+  }
+
   const after = s.subtotal - s.discount;
   const shipCost = after >= FREE_OVER && ship === "standard" ? 0 : SHIP[ship].cost;
   const tax = Math.round(after * 0.07);
@@ -947,83 +974,104 @@ function Checkout({ go }: { go: (p: Page) => void }) {
     const e: Record<string, string> = {};
     if (step === 0) {
       if (!/^\S+@\S+\.\S+$/.test(info.email)) e.email = "Enter a valid email address";
-      if (!info.first.trim()) e.first = "Required";
-      if (!info.address.trim()) e.address = "Required";
-      if (!/^\d{5}$/.test(info.zip)) e.zip = "5-digit ZIP";
+      if (!info.first.trim()) e.first = "Enter your first name";
+      if (!info.address.trim()) e.address = "Enter your street address";
+      if (!/^\d{5}$/.test(info.zip)) e.zip = "Enter a 5-digit ZIP code";
     }
     if (step === 2) {
-      if (card.number.replace(/\s/g, "").length < 16) e.number = "Card number must be 16 digits";
-      if (!/^\d{2}\/\d{2}$/.test(card.exp)) e.exp = "MM/YY";
-      if (card.cvc.length < 3) e.cvc = "3 digits";
+      if (!/^\d{16}$/.test(card.number.replace(/\s/g, ""))) e.number = "Card number must be 16 digits";
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(card.exp)) e.exp = "Enter a valid month and year in MM/YY format";
+      if (card.cvc.length < 3) e.cvc = "Enter a 3- or 4-digit security code";
     }
     setErrors(e);
     return !Object.keys(e).length;
   }
   function next() {
-    if (!validate()) return;
-    if (step < 2) setStep(step + 1);
+    if (orderTimer.current !== null || !validate()) return;
+    if (step < 2) changeStep(step + 1);
     else {
       setPlacing(true);
-      setTimeout(() => {
+      orderTimer.current = setTimeout(() => {
         const o = s.place(ship, `${info.address}, ${info.city} ${info.zip}`);
         go({ name: "confirmation", id: o.id });
       }, 1400);
     }
   }
-  const field = (k: keyof typeof info, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label className={`at-field ${errors[k] ? "err" : ""}`}>
-      <span>{label}</span>
-      <input value={info[k]} onChange={(e) => setInfo({ ...info, [k]: e.target.value })} aria-invalid={!!errors[k]} {...props} />
-      {errors[k] && <small role="alert">{errors[k]}</small>}
-    </label>
-  );
+  const field = (key: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement>) => {
+    const id = `atelier-checkout-${key}`;
+    return (
+      <div className={`at-field ${errors[key] ? "err" : ""}`}>
+        <label htmlFor={id}>{label}</label>
+        <input {...props} disabled={placing} id={id} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${id}-error` : undefined} />
+        {errors[key] && <small id={`${id}-error`}>{errors[key]}</small>}
+      </div>
+    );
+  };
+  const contactField = (key: keyof typeof info, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
+    field(key, label, { ...props, value: info[key], onChange: (event) => setInfo({ ...info, [key]: event.target.value }) });
   return (
     <div className="at-checkout">
-      <div className="at-co-main">
+      <form className="at-co-main" noValidate onSubmit={(event) => { event.preventDefault(); next(); }}>
         <ol className="at-steps" aria-label="Checkout progress">
           {steps.map((st, i) => (
             <li key={st} className={i === step ? "on" : i < step ? "done" : ""}>
-              <button onClick={() => i < step && setStep(i)} disabled={i > step}>
+              <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => changeStep(i)} disabled={i > step || placing}>
                 <span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
                 {st}
               </button>
             </li>
           ))}
         </ol>
-        <AnimatePresence mode="wait">
-          <motion.div key={step} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4, ease }}>
+        {Object.keys(errors).length > 0 && (
+          <div className="at-error-summary" role="group" tabIndex={-1} ref={errorSummary} aria-labelledby="atelier-checkout-errors">
+            <h2 id="atelier-checkout-errors">Check your details</h2>
+            <ul>
+              {Object.entries(errors).map(([key, message]) => (
+                <li key={key}>
+                  <a href={`#atelier-checkout-${key}`} onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById(`atelier-checkout-${key}`)?.focus();
+                  }}>
+                    {checkoutLabels[key]}: {message}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <motion.div key={step} initial={{ x: 18 }} animate={{ x: 0 }} transition={{ duration: 0.3, ease }}>
             {step === 0 && (
               <div className="at-form">
                 <div className="at-express">
                   <span>Express checkout</span>
                   <div>
-                    <button className="at-pay apple" onClick={() => { setStep(2); setCard({ ...card, number: "4242 4242 4242 4242", exp: "08/29", cvc: "123" }); }}><Icon name="apple" size={18} fill /> Pay</button>
-                    <button className="at-pay shop" onClick={() => setStep(1)}>Shop<b>Pay</b></button>
+                    <button type="button" className="at-pay apple" onClick={() => { if (!validate()) return; changeStep(2); setCard({ ...card, number: "4242 4242 4242 4242", exp: "08/29", cvc: "123" }); }}><Icon name="apple" size={18} fill /> Pay</button>
+                    <button type="button" className="at-pay shop" onClick={() => { if (validate()) changeStep(1); }}>Shop<b>Pay</b></button>
                   </div>
                 </div>
-                <h2>Contact</h2>
-                {field("email", "Email", { type: "email", autoComplete: "email" })}
+                <h2 tabIndex={-1} ref={focusHeading}>Contact</h2>
+                {contactField("email", "Email", { type: "email", autoComplete: "email" })}
                 <h2>Delivery address</h2>
                 <div className="at-row2">
-                  {field("first", "First name", { autoComplete: "given-name" })}
-                  {field("last", "Last name", { autoComplete: "family-name" })}
+                  {contactField("first", "First name", { autoComplete: "given-name" })}
+                  {contactField("last", "Last name", { autoComplete: "family-name" })}
                 </div>
-                {field("address", "Street address", { autoComplete: "street-address" })}
+                {contactField("address", "Street address", { autoComplete: "street-address" })}
                 <div className="at-row2">
-                  {field("city", "City")}
-                  {field("zip", "ZIP code", { inputMode: "numeric", maxLength: 5 })}
+                  {contactField("city", "City")}
+                  {contactField("zip", "ZIP code", { inputMode: "numeric", maxLength: 5 })}
                 </div>
-                {field("phone", "Phone (for delivery updates, optional)", { type: "tel" })}
+                {contactField("phone", "Phone (for delivery updates, optional)", { type: "tel" })}
               </div>
             )}
             {step === 1 && (
               <div className="at-form">
-                <h2>Delivery method</h2>
+                <h2 tabIndex={-1} ref={focusHeading}>Delivery method</h2>
                 <div className="at-ship" role="radiogroup" aria-label="Delivery method">
                   {(Object.keys(SHIP) as (keyof typeof SHIP)[]).map((k, i) => {
                     const cost = after >= FREE_OVER && k === "standard" ? 0 : SHIP[k].cost;
                     return (
-                      <button key={k} role="radio" aria-checked={ship === k} onClick={() => setShip(k)}>
+                      <button key={k} type="button" role="radio" aria-checked={ship === k} onClick={() => setShip(k)}>
                         <span className="at-radio" />
                         <div className="grow">
                           <strong>{SHIP[k].label}</strong>
@@ -1041,13 +1089,13 @@ function Checkout({ go }: { go: (p: Page) => void }) {
                   <span>
                     Shipping to {info.first} {info.last}, {info.address}, {info.city} {info.zip}
                   </span>
-                  <button className="at-link" onClick={() => setStep(0)}>Change</button>
+                  <button type="button" className="at-link" onClick={() => changeStep(0)}>Change</button>
                 </div>
               </div>
             )}
             {step === 2 && (
               <div className="at-form">
-                <h2>Payment</h2>
+                <h2 tabIndex={-1} ref={focusHeading}>Payment</h2>
                 <div className="at-card-preview" aria-hidden="true">
                   <span>ATELIER CARD</span>
                   <strong>{card.number || "•••• •••• •••• ••••"}</strong>
@@ -1056,39 +1104,37 @@ function Checkout({ go }: { go: (p: Page) => void }) {
                     <span>{card.exp || "MM/YY"}</span>
                   </div>
                 </div>
-                <label className={`at-field ${errors.number ? "err" : ""}`}>
-                  <span>Card number</span>
-                  <input inputMode="numeric" autoComplete="cc-number" value={card.number} placeholder="4242 4242 4242 4242" onChange={(e) => setCard({ ...card, number: e.target.value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim() })} aria-invalid={!!errors.number} />
-                  {errors.number && <small role="alert">{errors.number}</small>}
-                </label>
-                <label className="at-field">
-                  <span>Name on card</span>
-                  <input value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} autoComplete="cc-name" />
-                </label>
+                {field("number", "Card number", {
+                  inputMode: "numeric", value: card.number, placeholder: "4242 4242 4242 4242",
+                  onChange: (event) => setCard({ ...card, number: event.target.value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim() }),
+                })}
+                {field("name", "Name on card", {
+                  value: card.name, onChange: (event) => setCard({ ...card, name: event.target.value }),
+                })}
                 <div className="at-row2">
-                  <label className={`at-field ${errors.exp ? "err" : ""}`}>
-                    <span>Expiry</span>
-                    <input placeholder="MM/YY" value={card.exp} inputMode="numeric" onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 4); setCard({ ...card, exp: v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v }); }} aria-invalid={!!errors.exp} />
-                    {errors.exp && <small role="alert">{errors.exp}</small>}
-                  </label>
-                  <label className={`at-field ${errors.cvc ? "err" : ""}`}>
-                    <span>Security code</span>
-                    <input placeholder="123" value={card.cvc} inputMode="numeric" onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })} aria-invalid={!!errors.cvc} />
-                    {errors.cvc && <small role="alert">{errors.cvc}</small>}
-                  </label>
+                  {field("exp", "Expiry", {
+                    placeholder: "MM/YY", value: card.exp, inputMode: "numeric",
+                    onChange: (event) => {
+                      const value = event.target.value.replace(/\D/g, "").slice(0, 4);
+                      setCard({ ...card, exp: value.length > 2 ? `${value.slice(0, 2)}/${value.slice(2)}` : value });
+                    },
+                  })}
+                  {field("cvc", "Security code", {
+                    placeholder: "123", value: card.cvc, inputMode: "numeric",
+                    onChange: (event) => setCard({ ...card, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) }),
+                  })}
                 </div>
                 <p className="at-fine"><Icon name="lock" size={14} /> Demo only — no payment is processed. Use any 16 digits.</p>
               </div>
             )}
-          </motion.div>
-        </AnimatePresence>
+        </motion.div>
         <div className="at-co-actions">
-          {step > 0 ? <button className="at-link" onClick={() => setStep(step - 1)}>← Back to {steps[step - 1].toLowerCase()}</button> : <button className="at-link" onClick={() => go({ name: "shop" })}>← Continue shopping</button>}
-          <button className="at-btn" onClick={next} disabled={placing}>
-            {placing ? <span className="at-dots"><i /><i /><i /></span> : step < 2 ? `Continue to ${steps[step + 1].toLowerCase()}` : `Pay ${money(after + shipCost + tax)}`}
+          {step > 0 ? <button className="at-link" type="button" disabled={placing} onClick={() => changeStep(step - 1)}>← Back to {steps[step - 1].toLowerCase()}</button> : <button className="at-link" type="button" onClick={() => go({ name: "shop" })}>← Continue shopping</button>}
+          <button className="at-btn" type="submit" disabled={placing}>
+            {placing ? <span role="status">Placing demo order…</span> : step < 2 ? `Continue to ${steps[step + 1].toLowerCase()}` : `Pay ${money(after + shipCost + tax)}`}
           </button>
         </div>
-      </div>
+      </form>
       <aside className="at-co-summary" aria-label="Order summary">
         <h2>Order summary</h2>
         <ul>

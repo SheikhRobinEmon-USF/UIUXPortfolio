@@ -153,11 +153,43 @@ test.describe("product journeys", () => {
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page.locator(".at-ok")).toContainText("ATELIER10");
     await page.getByRole("button", { name: /Checkout securely/ }).click();
-    await page.getByRole("button", { name: /Continue to delivery/ }).click();
+    const email = page.getByRole("textbox", { name: "Email", exact: true });
+    const street = page.getByRole("textbox", { name: "Street address" });
+    await email.fill("invalid");
+    await street.fill("214 Bayview Avenue");
+    await email.press("Enter");
+    const errors = page.getByRole("group", { name: "Check your details" });
+    await expect(errors).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const summaryBounds = await errors.boundingBox();
+    expect(summaryBounds).not.toBeNull();
+    expect(summaryBounds!.x).toBeGreaterThanOrEqual(0);
+    expect(summaryBounds!.x + summaryBounds!.width).toBeLessThanOrEqual(390);
+    const recoveryAudit = await new AxeBuilder({ page })
+      .include(".at-error-summary")
+      .include(".at-field.err")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(recoveryAudit.violations).toEqual([]);
+    await page.keyboard.press("Tab");
+    await expect(errors.getByRole("link", { name: /Email/ })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toHaveAccessibleDescription("Enter a valid email address");
+    await expect(street).toHaveValue("214 Bayview Avenue");
+    await email.fill("maya@example.com");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await email.press("Enter");
+    await expect(page.getByRole("heading", { name: "Delivery method" })).toBeFocused();
     await page.getByRole("radio", { name: /Express/ }).click();
     await page.getByRole("button", { name: /Continue to payment/ }).click();
     await page.getByRole("button", { name: /^Pay/ }).click();
-    await expect(page.getByText("Card number must be 16 digits")).toBeVisible();
+    await expect(errors).toBeFocused();
+    await expect(errors.getByRole("link")).toHaveCount(3);
+    await errors.getByRole("link", { name: /Card number/ }).press("Enter");
+    await expect(page.getByLabel("Card number")).toBeFocused();
+    await expect(page.getByLabel("Card number")).toHaveAccessibleDescription("Card number must be 16 digits");
     await page.getByLabel("Card number").fill("4242424242424242");
     await page.getByLabel("Expiry").fill("0829");
     await page.getByLabel("Security code").fill("123");

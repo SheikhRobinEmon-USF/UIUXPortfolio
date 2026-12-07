@@ -51,7 +51,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     identity:
       "An editorial palette of cream, espresso and clay with Instrument Serif display type gives the photography room. Square corners and slow easing on the web feel like a gallery; the app softens radii for touch while keeping the same voice.",
     result:
-      "The full purchase loop works in both platforms: colour and size update the price live, the bag tracks free-delivery progress and promo codes, checkout validates inline, orders advance through a timeline, and delivered items can be returned with a reason and pickup slot.",
+      "The full purchase loop works in both platforms: colour and size update the price live, the bag tracks free-delivery progress and promo codes, web checkout links each error to its field and preserves the rest of the order while the shopper corrects it, orders advance through a timeline, and delivered items can be returned with a reason and pickup slot.",
     reflection:
       "Test whether shoppers notice price changes on size selection, whether swipe-to-pay feels safe or slow, and how many people use quick view versus the full product page. Real photography of each colourway would replace the CSS-tinted variants.",
   },

@@ -28,3 +28,7 @@ The prototype's accessibility findings (icon-only demo-bar controls on phones la
 ## Evidence
 
 - Case-study captures: `source/public/media/cases/<slug>-web-1.jpg … mobile-3.jpg` (regenerate with `npm run capture:screens`).
+
+## Accessible checkout recovery · December 6, 2026
+
+ATELIER's web checkout moves focus to a linked summary after an invalid submission. The links focus the corresponding fields, which expose their own error descriptions. Correcting an error preserves the other entered details and the cart. The browser journey exercises keyboard recovery from contact and payment errors, checks the summary at 390 px, and runs axe on the invalid contact fields and summary. Orders and payments in the check are simulated.
