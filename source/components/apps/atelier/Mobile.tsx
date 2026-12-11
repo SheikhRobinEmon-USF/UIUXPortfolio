@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "
 import { Icon } from "../../kit/icons";
 import { Sheet, Qty, Screen, SwipeConfirm, useToast, ease, spring, Empty } from "../../kit/ui";
 import { useNav, addDays, TODAY, fmt, type Nav } from "../../kit/store";
-import { FREE_OVER, PROMOS, SHIP, colorOf, money, productById, products, reviewsFor, statusSteps, stories, unitPrice, useAtelier, type Product } from "./data";
+import { FREE_OVER, PROMOS, SHIP, deliveryPromise, discountFor, colorOf, money, productById, products, reviewsFor, statusSteps, stories, unitPrice, useAtelier, type Product } from "./data";
 
 function Img({ p, color, className }: { p: Product; color?: string; className?: string }) {
   const c = colorOf(p, color || p.colors[0].name);
@@ -162,7 +162,7 @@ function SearchTab({ nav }: { nav: Nav }) {
   );
 }
 
-function ProductScreen({ nav }: { nav: Nav }) {
+function ProductScreen({ nav, variant }: { nav: Nav; variant?: string }) {
   const p = productById(nav.params.id);
   const s = useAtelier();
   const toast = useToast();
@@ -176,6 +176,8 @@ function ProductScreen({ nav }: { nav: Nav }) {
   const saved = s.wish.includes(p.id);
   const views = ["50% 50%", "30% 35%", "70% 75%"];
   const price = unitPrice(p, size);
+  const nextSubtotal = s.subtotal + price;
+  const preview = deliveryPromise("standard", nextSubtotal - discountFor(nextSubtotal, s.promo));
   const add = () => {
     s.add(p.id, color, size);
     setAdded(true);
@@ -219,7 +221,7 @@ function ProductScreen({ nav }: { nav: Nav }) {
           <Icon name="down" size={18} />
         </button>
         {p.stock && <p className="at-stock"><span /> Only {p.stock} left</p>}
-        <div className="atm-delivery"><Icon name="truck" size={18} /> Arrives {fmt.date(addDays(TODAY, 4), { weekday: "short", month: "short", day: "numeric" })} · {price >= FREE_OVER ? "Free delivery" : `${money(SHIP.standard.cost)} delivery`}</div>
+        {!variant && <div className="atm-delivery"><Icon name="truck" size={18} /> Arrives {preview.arrival} · {preview.fee ? `${money(preview.fee)} delivery` : "Free delivery"}</div>}
         {[["Details", p.details.join(" · ")], ["Dimensions", p.dims], ["Returns", "30 days, collected from your door."]].map(([t, d]) => (
           <div className="atm-acc" key={t}>
             <button aria-expanded={open === t} onClick={() => setOpen(open === t ? null : t)}>{t}<motion.span animate={{ rotate: open === t ? 180 : 0 }}><Icon name="down" size={18} /></motion.span></button>
@@ -242,7 +244,15 @@ function ProductScreen({ nav }: { nav: Nav }) {
         <h2 className="atm-h2">You may also like</h2>
         <div className="atm-grid flush">{products.filter((x) => x.id !== p.id).slice(0, 4).map((x, i) => <Tile key={x.id} p={x} nav={nav} i={i} />)}</div>
       </div>
-      <div className="ph-cta-bar atm-buybar">
+      <div className={`ph-cta-bar atm-buybar ${variant ? "atm-buybar-comparison" : ""}`}>
+        {variant && (
+          <p className="atm-delivery-promise" data-testid="product-delivery-promise">
+            <Icon name="truck" size={16} />
+            {variant === "delivery-early"
+              ? <span>Est. {preview.arrival} · {preview.fee ? money(preview.fee) : "Free"} standard delivery</span>
+              : <span>Delivery details at checkout</span>}
+          </p>
+        )}
         <div>
           <small>{color}</small>
           <strong>{money(price)}</strong>
@@ -308,7 +318,7 @@ function SwipeLine({ children, onDelete }: { children: React.ReactNode; onDelete
   );
 }
 
-function BagTab({ nav }: { nav: Nav }) {
+function BagTab({ nav, variant }: { nav: Nav; variant?: string }) {
   const s = useAtelier();
   const toast = useToast();
   const [code, setCode] = useState("");
@@ -320,10 +330,10 @@ function BagTab({ nav }: { nav: Nav }) {
         <Empty icon="bag" title="Your bag is empty" text="Find something you'll keep for years." action={<button className="ph-btn" onClick={() => nav.tab("home")}>Start shopping</button>} />
       ) : (
         <>
-          <div className="atm-free">
+          {!variant && <div className="atm-free">
             <span>{toFree ? <>Add <b>{money(toFree)}</b> for free delivery</> : "Free delivery unlocked"}</span>
             <div className="kit-progress"><motion.span animate={{ width: `${Math.min(1, (s.subtotal - s.discount) / FREE_OVER) * 100}%` }} transition={{ duration: 0.8, ease }} /></div>
-          </div>
+          </div>}
           <p className="atm-hint">Swipe left on an item to remove it</p>
           <ul className="atm-lines">
             <AnimatePresence initial={false}>
@@ -368,9 +378,9 @@ function CheckoutScreen({ nav }: { nav: Nav }) {
   const [address, setAddress] = useState("214 Bayview Ave, Tampa FL 33602");
   const [processing, setProcessing] = useState(false);
   const after = s.subtotal - s.discount;
-  const shipCost = after >= FREE_OVER && ship === "standard" ? 0 : SHIP[ship].cost;
+  const shipping = deliveryPromise(ship, after);
   const tax = Math.round(after * 0.07);
-  const total = after + shipCost + tax;
+  const total = after + shipping.fee + tax;
   return (
     <div className="atm-checkout">
       <div className="ph-navbar">
@@ -389,13 +399,16 @@ function CheckoutScreen({ nav }: { nav: Nav }) {
       <section className="atm-co-sec">
         <h2>Delivery</h2>
         <div className="atm-ship">
-          {(Object.keys(SHIP) as (keyof typeof SHIP)[]).map((k) => (
-            <button key={k} aria-pressed={ship === k} onClick={() => setShip(k)}>
-              <strong>{SHIP[k].label}</strong>
-              <small>{SHIP[k].note}</small>
-              <b>{after >= FREE_OVER && k === "standard" ? "Free" : money(SHIP[k].cost)}</b>
-            </button>
-          ))}
+          {(Object.keys(SHIP) as (keyof typeof SHIP)[]).map((k) => {
+            const { arrival, fee } = deliveryPromise(k, after);
+            return (
+              <button key={k} aria-pressed={ship === k} onClick={() => setShip(k)}>
+                <strong>{SHIP[k].label}</strong>
+                <small>Est. {arrival}</small>
+                <b>{fee ? money(fee) : "Free"}</b>
+              </button>
+            );
+          })}
         </div>
       </section>
       <section className="atm-co-sec">
@@ -415,9 +428,10 @@ function CheckoutScreen({ nav }: { nav: Nav }) {
         <div className="atm-sum">
           <div><span>Subtotal</span><span>{money(s.subtotal)}</span></div>
           {s.discount > 0 && <div><span>Discount</span><span>−{money(s.discount)}</span></div>}
-          <div><span>Delivery</span><span>{shipCost ? money(shipCost) : "Free"}</span></div>
+          <div><span>Delivery</span><span data-testid="atelier-delivery-fee">{shipping.fee ? money(shipping.fee) : "Free"}</span></div>
+          <div><span>Estimated arrival</span><span data-testid="atelier-arrival">{shipping.arrival}</span></div>
           <div><span>Tax</span><span>{money(tax)}</span></div>
-          <div className="big"><span>Total</span><span>{money(total)}</span></div>
+          <div className="big"><span>Total</span><span data-testid="atelier-order-total">{money(total)}</span></div>
         </div>
       </section>
       <div className="ph-cta-bar">
@@ -470,7 +484,7 @@ function Success({ nav }: { nav: Nav }) {
       <p>{o.id} · {money(o.total)}</p>
       <div className="atm-success-card">
         <span>Estimated arrival</span>
-        <strong>{fmt.date(addDays(TODAY, 4), { weekday: "long", month: "long", day: "numeric" })}</strong>
+        <strong>{o.arrival ?? fmt.date(addDays(o.date, 4), { weekday: "long", month: "long", day: "numeric" })}</strong>
       </div>
       <button className="ph-btn block" onClick={() => { nav.tab("account"); setTimeout(() => nav.push("order", { id: o.id }), 0); }}>Track order</button>
       <button className="ph-btn ghost block" onClick={() => nav.tab("home")}>Keep browsing</button>
@@ -574,8 +588,8 @@ function WishTab({ nav }: { nav: Nav }) {
   );
 }
 
-export default function AtelierMobile() {
-  const nav = useNav({ name: "home" });
+export default function AtelierMobile({ variant }: { variant?: string }) {
+  const nav = useNav(variant ? [{ name: "home" }, { name: "product", params: { id: "tote" } }] : { name: "home" });
   const s = useAtelier();
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -597,10 +611,10 @@ export default function AtelierMobile() {
             {nav.screen === "home" && <HomeTab nav={nav} />}
             {nav.screen === "search" && <SearchTab nav={nav} />}
             {nav.screen === "wish" && <WishTab nav={nav} />}
-            {nav.screen === "bag" && <BagTab nav={nav} />}
+            {nav.screen === "bag" && <BagTab nav={nav} variant={variant} />}
             {nav.screen === "account" && <AccountTab nav={nav} />}
             {nav.screen === "category" && <Category nav={nav} />}
-            {nav.screen === "product" && <ProductScreen nav={nav} />}
+            {nav.screen === "product" && <ProductScreen nav={nav} variant={variant} />}
             {nav.screen === "checkout" && <CheckoutScreen nav={nav} />}
             {nav.screen === "success" && <Success nav={nav} />}
             {nav.screen === "order" && <OrderScreen nav={nav} />}

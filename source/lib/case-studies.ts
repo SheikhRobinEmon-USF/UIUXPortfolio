@@ -54,6 +54,26 @@ export const caseStudies: Record<string, CaseStudy> = {
       "The full purchase loop works in both platforms: colour and size update the price live, the bag tracks free-delivery progress and promo codes, web checkout links each error to its field and preserves the rest of the order while the shopper corrects it, orders advance through a timeline, and delivered items can be returned with a reason and pickup slot.",
     reflection:
       "Test whether shoppers notice price changes on size selection, whether swipe-to-pay feels safe or slow, and how many people use quick view versus the full product page. Real photography of each colourway would replace the CSS-tinted variants.",
+    experiment: {
+      question: "Does seeing the delivery estimate on the product page help shoppers decide before checkout?",
+      hypothesis: "Showing the standard delivery estimate before Add to bag may help shoppers judge whether the purchase fits their deadline and budget before they start checkout.",
+      earlier: "Both variants begin on the Everyday Carry Tote with an empty bag. Variant A reveals the estimate at checkout. Variant B shows the same arrival window and fee above Add to bag.",
+      tradeoff: "A product-page estimate uses standard delivery and the current bag. Changing quantity, applying a promo, or choosing another method can change the quote at checkout.",
+      study: {
+        status: "pending",
+        method: "Have five volunteers try both variants with a fresh bag. Alternate the starting variant and record when each shopper can state the delivery window and fee.",
+        sampleSize: 5,
+        tasks: [
+          {
+            name: "Choose a gift with a deadline",
+            budget: "Arrives by Nov 27",
+            prompt: "You need the tote by November 27. Decide whether standard delivery works and state what shipping will cost before completing the simulated order.",
+          },
+        ],
+        measures: ["Time to a correct delivery decision", "Whether checkout is exited because of delivery timing or cost", "Whether the final checkout quote matches the shopper’s expectation"],
+      },
+      script: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio/blob/main/docs/studies/atelier-delivery-promise.md",
+    },
   },
   social: {
     concept:

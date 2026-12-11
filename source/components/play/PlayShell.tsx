@@ -230,7 +230,7 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
               <p className="device-hint">
                 <Icon name="info" size={15} />{" "}
                 {compare
-                  ? "Comparison variants run on their own data, separate from the regular CRAVE prototype."
+                  ? `Comparison variants run on their own data, separate from the regular ${p.name} prototype.`
                   : "State is shared with the web version — add something here, then switch to Web."}
               </p>
             </aside>

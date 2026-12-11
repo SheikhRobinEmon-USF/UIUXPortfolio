@@ -2961,3 +2961,26 @@
 .at-co-main .at-field label {
   color: var(--ink);
 }
+
+.atm-buybar-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  row-gap: 8px;
+}
+
+.atm-delivery-promise {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding-block-end: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.atm-delivery-promise svg {
+  flex-shrink: 0;
+}
