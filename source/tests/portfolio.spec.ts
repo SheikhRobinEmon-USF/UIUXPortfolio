@@ -486,3 +486,76 @@ test.describe("CRAVE fee-disclosure comparison", () => {
     expect(await check("promo")).toBe(38.89);
   });
 });
+
+test.describe("ATELIER delivery-promise comparison", () => {
+  const late = "/play/ecommerce/?view=mobile&compare=delivery-late";
+  const early = "/play/ecommerce/?view=mobile&compare=delivery-early";
+
+  test("both variants disclose the same delivery dates and totals", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fresh(page, late);
+    for (const variant of ["late", "early"] as const) {
+      if (variant === "early") await page.goto(early);
+      const app = phone(page);
+      await expect(app.getByRole("heading", { name: "Everyday Carry Tote" })).toBeVisible();
+      const promise = app.getByTestId("product-delivery-promise");
+      await expect(promise).toHaveText(variant === "early"
+        ? /Est\. Nov 25–Nov 27 · \$12 standard delivery/
+        : /Delivery details at checkout/);
+      await app.getByRole("button", { name: "Add to bag" }).press("Enter");
+      await app.getByRole("navigation", { name: "ATELIER" }).getByRole("button", { name: /^Bag/ }).click();
+      await expect(app.getByRole("heading", { name: "Bag 1 items" })).toBeVisible();
+      await expect(app.getByText("Estimated arrival")).toHaveCount(0);
+      await app.getByRole("button", { name: "Checkout", exact: true }).click();
+      const arrival = app.getByTestId("atelier-arrival");
+      const fee = app.getByTestId("atelier-delivery-fee");
+      const total = app.getByTestId("atelier-order-total");
+      await expect(arrival).toHaveText("Nov 25–Nov 27");
+      await expect(fee).toHaveText("$12");
+      await expect(total).toHaveText("$107");
+      await app.getByRole("button", { name: /^Express/ }).click();
+      await expect(arrival).toHaveText("Nov 23");
+      await expect(fee).toHaveText("$28");
+      await expect(total).toHaveText("$123");
+      await app.getByRole("button", { name: /^White glove/ }).click();
+      await expect(arrival).toHaveText("Dec 1–Dec 3");
+      await expect(fee).toHaveText("$79");
+      await expect(total).toHaveText("$174");
+      await app.getByRole("button", { name: /^Standard/ }).click();
+      await app.getByRole("button", { name: "Swipe to pay $107" }).press("Enter");
+      await expect(app.getByRole("heading", { name: "Order placed" })).toBeVisible();
+      await expect(app.locator(".atm-success-card")).toContainText("Nov 25–Nov 27");
+    }
+  });
+
+  test("direct variants and the regular bag use isolated state", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await fresh(page, late);
+    const app = phone(page);
+    await app.getByRole("button", { name: "Add to bag" }).click();
+    const comparison = page.getByRole("navigation", { name: "Comparison variant" });
+    await comparison.getByRole("link", { name: "Product page" }).press("Enter");
+    const bag = app.getByRole("navigation", { name: "ATELIER" }).getByRole("button", { name: /^Bag/ });
+    await bag.click();
+    await expect(app.getByRole("heading", { name: "Your bag is empty" })).toBeVisible();
+    await page.getByRole("button", { name: "Reset demo data" }).click();
+    await expect(app.getByRole("heading", { name: "Everyday Carry Tote" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await comparison.getByRole("link", { name: "Checkout" }).click();
+    await bag.click();
+    await expect(app.getByRole("heading", { name: "Bag 1 items" })).toBeVisible();
+    await page.goto("/play/ecommerce/?view=mobile");
+    await bag.click();
+    await expect(app.getByRole("heading", { name: "Your bag is empty" })).toBeVisible();
+  });
+
+  test("the case study links both variants and labels user sessions as pending", async ({ page }) => {
+    await page.goto("/work/ecommerce/");
+    const panel = page.getByRole("region", { name: /delivery estimate on the product page/ });
+    await panel.scrollIntoViewIfNeeded();
+    await expect(panel.getByRole("link", { name: /Open checkout/ })).toHaveAttribute("href", late);
+    await expect(panel.getByRole("link", { name: /Open product page/ })).toHaveAttribute("href", early);
+    await expect(panel.locator('iframe[src*="compare=delivery-early&embed=1"]')).toHaveCount(1);
+    await expect(panel).toContainText("sessions pending");
+  });
+});

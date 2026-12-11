@@ -189,7 +189,7 @@ function Gallery({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-/** A/B comparison panel (CRAVE): both variants live, the hypothesis and the study status. */
+/** Live comparison variants and the study status. */
 function ExperimentPanel({ slug, e }: { slug: string; e: Experiment }) {
   const c = comparisons[slug];
   if (!c) return null;
@@ -259,7 +259,7 @@ function ExperimentPanel({ slug, e }: { slug: string; e: Experiment }) {
             {e.study.results.quotes?.map((q) => <blockquote key={q}>“{q}”</blockquote>)}
           </div>
         ) : (
-          <p className="c-note">Does earlier fee disclosure change budget decisions? Not answered yet — this section will report success counts, time observations and friction once the five sessions are complete.</p>
+          <p className="c-note">{e.question} Results will be added after the sessions are complete.</p>
         )}
         <a className="c-source" href={e.script} target="_blank" rel="noreferrer">Study script and log template ↗</a>
       </div>

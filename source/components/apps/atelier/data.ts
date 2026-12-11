@@ -1,7 +1,7 @@
 "use client";
 
 import { asset } from "../../../lib/projects";
-import { useStore, uid, TODAY, addDays } from "../../kit/store";
+import { useStore, uid, TODAY, addDays, fmt } from "../../kit/store";
 
 export type Colorway = { name: string; swatch: string; img: string; filter?: string };
 export type Product = {
@@ -189,6 +189,7 @@ export type Order = {
   lines: (Line & { name: string; price: number; img: string; filter?: string })[];
   total: number;
   shipping: string;
+  arrival?: string;
   address: string;
   status: number; // 0 placed .. 3 delivered
   returned?: string[];
@@ -198,9 +199,36 @@ export const productById = (id: string) => products.find((p) => p.id === id)!;
 export const colorOf = (p: Product, name: string) => p.colors.find((c) => c.name === name) || p.colors[0];
 export const unitPrice = (p: Product, size?: string) => p.price + (p.sizes?.find((s) => s.name === size)?.delta || 0);
 
-export const SHIP = { standard: { label: "Standard", note: "3–5 business days", cost: 12 }, express: { label: "Express", note: "Next business day", cost: 28 }, whiteglove: { label: "White glove", note: "Scheduled, room of choice", cost: 79 } } as const;
+export const SHIP = {
+  standard: { label: "Standard", note: "3–5 business days", cost: 12, days: [3, 5] },
+  express: { label: "Express", note: "Next business day", cost: 28, days: [1, 1] },
+  whiteglove: { label: "White glove", note: "Scheduled, room of choice", cost: 79, days: [7, 9] },
+} as const;
 export const FREE_OVER = 250;
 export const PROMOS: Record<string, number> = { ATELIER10: 0.1, WELCOME15: 0.15 };
+
+export const discountFor = (subtotal: number, promo: string) =>
+  Math.round(subtotal * (PROMOS[promo] || 0));
+
+function businessDate(from: string, days: number) {
+  const date = new Date(`${from}T12:00:00Z`);
+  for (let remaining = days; remaining > 0;) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    const day = date.getUTCDay();
+    if (day !== 0 && day !== 6) remaining--;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+export function deliveryPromise(ship: keyof typeof SHIP, discountedSubtotal: number) {
+  const { cost, days: [firstDay, lastDay] } = SHIP[ship];
+  const first = fmt.date(businessDate(TODAY, firstDay));
+  const arrival = firstDay === lastDay ? first : `${first}–${fmt.date(businessDate(TODAY, lastDay))}`;
+  return {
+    arrival,
+    fee: ship === "standard" && discountedSubtotal >= FREE_OVER ? 0 : cost,
+  };
+}
 
 const seedOrder: Order = {
   id: "AT-48213",
@@ -234,10 +262,10 @@ export function useAtelier() {
   };
   const count = bag.reduce((a, l) => a + l.qty, 0);
   const subtotal = bag.reduce((a, l) => a + unitPrice(productById(l.id), l.size) * l.qty, 0);
-  const discount = PROMOS[promo] ? Math.round(subtotal * PROMOS[promo]) : 0;
+  const discount = discountFor(subtotal, promo);
 
   function place(ship: keyof typeof SHIP, address: string) {
-    const shipCost = subtotal - discount >= FREE_OVER && ship === "standard" ? 0 : SHIP[ship].cost;
+    const { arrival, fee } = deliveryPromise(ship, subtotal - discount);
     const tax = Math.round((subtotal - discount) * 0.07);
     const order: Order = {
       id: uid("AT-").slice(0, 8),
@@ -247,8 +275,9 @@ export function useAtelier() {
         const c = colorOf(p, l.color);
         return { ...l, name: p.name, price: unitPrice(p, l.size), img: c.img, filter: c.filter };
       }),
-      total: subtotal - discount + shipCost + tax,
+      total: subtotal - discount + fee + tax,
       shipping: SHIP[ship].label,
+      arrival,
       address,
       status: 0,
     };
