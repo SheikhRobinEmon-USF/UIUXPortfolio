@@ -317,7 +317,7 @@ function BagTab({ nav }: { nav: Nav }) {
     <div className="ph-pad-top">
       <h1 className="atm-title">Bag <span>{s.count ? `${s.count} items` : ""}</span></h1>
       {!s.bag.length ? (
-        <Empty icon="bag" title="Your bag is empty" text="Find something you'll keep for years." action={<button className="ph-btn" onClick={() => nav.tab("home")}>Start shopping</button>} />
+        <Empty icon="bag" title="Your bag is empty" text="Save items from the shop to find them here." action={<button className="ph-btn" onClick={() => nav.tab("home")}>Start shopping</button>} />
       ) : (
         <>
           <div className="atm-free">

@@ -369,8 +369,8 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
       <section className="at-hero" ref={hero}>
         <motion.img src={stories[0].img} alt="A bouclé chair under an arc lamp in a terracotta room" style={{ scale, y }} initial={{ clipPath: "inset(12% 8% 12% 8%)" }} animate={{ clipPath: "inset(0% 0% 0% 0%)" }} transition={{ duration: 1.4, ease }} />
         <div className="at-hero-copy">
-          <motion.span className="at-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>The Autumn Edit · 2026</motion.span>
-          <SplitText as="h1" text="Objects for a quieter life." delay={0.3} />
+          <motion.span className="at-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>Autumn collection · 2026</motion.span>
+          <SplitText as="h1" text="Furniture and lighting, made to order." delay={0.3} />
           <motion.div className="at-hero-cta" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease }}>
             <button className="at-btn light" onClick={() => go({ name: "shop" })}>Shop the edit</button>
             <button className="at-link light" onClick={() => go({ name: "product", id: "arc" })}>The Arc Lounge Set →</button>
@@ -424,9 +424,9 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
         </Reveal>
         <div className="at-story-copy">
           <span className="at-kicker">Maker spotlight</span>
-          <SplitText as="h2" text="Holz & Hand carve each piece from a single block of walnut." />
+          <SplitText as="h2" text="Holz & Hand make our walnut tables in Vienna." />
           <Reveal delay={0.2}>
-            <p>In a small workshop outside Vienna, three woodworkers turn FSC-certified walnut into furniture that is meant to be inherited. Nothing is veneered; every grain is its own.</p>
+            <p>A three-person workshop that builds each table from solid, FSC-certified walnut. No veneers, and each top is oiled by hand before it ships.</p>
             <div className="at-story-actions">
               <button className="at-btn" onClick={() => go({ name: "product", id: "arch" })}>Shop the Arch Stool</button>
               <button className="at-link" onClick={() => go({ name: "product", id: "column" })}>Column Side Table →</button>
@@ -437,7 +437,7 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-values">
         {[
-          ["truck", "Delivered with care", "Free over $250. White-glove to the room of your choice."],
+          ["truck", "Free delivery over $250", "White-glove delivery to the room of your choice is extra."],
           ["refresh", "30-day returns", "Changed your mind? We collect from your door."],
           ["leaf", "Made to last", "Solid materials, repairable construction, 10-year frame warranty."],
         ].map(([i, t, d], k) => (
@@ -451,7 +451,7 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-section">
         <div className="at-section-head">
-          <SplitText as="h2" text="Most loved" />
+          <SplitText as="h2" text="Best sellers" />
         </div>
         <div className="at-grid cols-4">
           {[...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4).map((p, i) => (

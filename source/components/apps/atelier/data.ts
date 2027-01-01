@@ -171,15 +171,15 @@ export const products: Product[] = [
 ];
 
 export const stories = [
-  { id: "s1", kicker: "The Autumn Edit", title: "Rooms that hold the light", img: img("ecommerce.webp"), tone: "#a24d26" },
-  { id: "s2", kicker: "Maker spotlight", title: "Holz & Hand carve in walnut", img: img("studio.webp"), tone: "#6b3f22" },
-  { id: "s3", kicker: "Material notes", title: "Why bouclé softens with time", img: img("chair.webp"), tone: "#b78e62" },
+  { id: "s1", kicker: "Autumn collection", title: "New lounge chairs and lighting", img: img("ecommerce.webp"), tone: "#a24d26" },
+  { id: "s2", kicker: "Made in Vienna", title: "The walnut side tables", img: img("studio.webp"), tone: "#6b3f22" },
+  { id: "s3", kicker: "Care guide", title: "Looking after bouclé", img: img("chair.webp"), tone: "#b78e62" },
 ];
 
 export const reviewsFor = (p: Product) => [
   { name: "Maya R.", rating: 5, date: "Oct 30", title: "Even better in person", text: `The ${p.material.toLowerCase()} feels substantial. Delivery was booked to the hour and the packaging was plastic-free.`, verified: true },
   { name: "Daniel K.", rating: 4, date: "Oct 12", title: "Beautiful, check the size", text: "Love it, but measure your space first. It's a little larger than I imagined. Customer care helped me swap sizes quickly.", verified: true },
-  { name: "Priya S.", rating: 5, date: "Sep 28", title: "A forever piece", text: "You can tell it was made by people who care. It's become the centre of the room.", verified: false },
+  { name: "Priya S.", rating: 5, date: "Sep 28", title: "Solid and well finished", text: "The joins are clean and it doesn't wobble on our uneven floor. Assembly took about ten minutes.", verified: false },
 ];
 
 export type Line = { key: string; id: string; color: string; size?: string; qty: number };
