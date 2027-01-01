@@ -194,7 +194,7 @@ test.describe("product journeys", () => {
     await page.getByLabel("Expiry").fill("0829");
     await page.getByLabel("Security code").fill("123");
     await page.getByRole("button", { name: /^Pay/ }).click();
-    await expect(page.getByText("Thank you — it's on its way.")).toBeVisible({ timeout: 6000 });
+    await expect(page.getByText("Thanks, your order is confirmed.")).toBeVisible({ timeout: 6000 });
     for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Simulate next update" }).click();
     await page.getByRole("button", { name: "View order" }).click();
     await page.getByRole("button", { name: "Start a return" }).click();

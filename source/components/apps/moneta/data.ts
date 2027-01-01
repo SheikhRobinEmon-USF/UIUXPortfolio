@@ -65,8 +65,8 @@ function seedTxns(): Txn[] {
       out.push({ id: `t${d}-${i}`, date, merchant: m, amount: -Math.round((lo + r() * (hi - lo)) * 100) / 100, cat, account: r() > 0.45 ? "cc" : "chk", pending: d === 0 && i === 0 });
     }
     const dom = Number(date.slice(8));
-    if (dom === 1) out.push({ id: `rent${d}`, date, merchant: "Harbor Lofts — Rent", amount: -1650, cat: "bills", account: "chk" });
-    if (dom === 15 || dom === 30) out.push({ id: `pay${d}`, date, merchant: "Payroll — Studio North", amount: 2840, cat: "income", account: "chk" });
+    if (dom === 1) out.push({ id: `rent${d}`, date, merchant: "Harbor Lofts rent", amount: -1650, cat: "bills", account: "chk" });
+    if (dom === 15 || dom === 30) out.push({ id: `pay${d}`, date, merchant: "Studio North payroll", amount: 2840, cat: "income", account: "chk" });
     if (dom === 8) out.push({ id: `elec${d}`, date, merchant: "City Power & Light", amount: -74.2, cat: "bills", account: "chk" });
     if (dom === 12) out.push({ id: `flix${d}`, date, merchant: "FRAME Premium", amount: -15.99, cat: "subs", account: "cc" });
     if (dom === 18) out.push({ id: `gym${d}`, date, merchant: "Studio Gym", amount: -42, cat: "health", account: "cc" });
@@ -148,7 +148,7 @@ export function useMoneta() {
   const contribute = (gid: string, amount: number, from = "chk") => {
     setGoals((g) => g.map((x) => (x.id === gid ? { ...x, saved: Math.round((x.saved + amount) * 100) / 100 } : x)));
     setAccounts((as) => as.map((a) => (a.id === from ? { ...a, balance: a.balance - amount } : a.id === "sav" ? { ...a, balance: a.balance + amount } : a)));
-    setTxns((ts) => [{ id: uid("t"), date: TODAY, merchant: `To goal — ${goals.find((x) => x.id === gid)?.name}`, amount: -amount, cat: "transfer", account: from }, ...ts]);
+    setTxns((ts) => [{ id: uid("t"), date: TODAY, merchant: `To goal: ${goals.find((x) => x.id === gid)?.name}`, amount: -amount, cat: "transfer", account: from }, ...ts]);
   };
   const addGoal = (g: Omit<Goal, "id" | "saved">) => setGoals((gs) => [...gs, { ...g, id: uid("g"), saved: 0 }]);
   function send(to: string, amount: number, from: string, memo: string) {

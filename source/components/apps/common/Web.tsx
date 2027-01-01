@@ -140,7 +140,7 @@ function PostModal({ id, onClose, go }: { id: string | null; onClose: () => void
                   </motion.div>
                 ))}
               </AnimatePresence>
-              {!p.comments.length && <p className="cm-muted">No comments yet — start the conversation.</p>}
+              {!p.comments.length && <p className="cm-muted">No comments yet.</p>}
             </div>
             <div className="cm-detail-actions">
               <LikeButton on={s.likes.includes(p.id)} count={p.likes + (s.likes.includes(p.id) ? 1 : 0)} onClick={() => s.like(p.id)} />

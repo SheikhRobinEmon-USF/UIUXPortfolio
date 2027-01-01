@@ -269,8 +269,9 @@
 .fr-profiles button:focus-visible .fr-avatar {
   outline-color: #fff;
 }
-.fr-avatar svg {
-  width: 70%;
+.fr-avatar-initial {
+  font: 700 clamp(40px, 4.4vw, 60px) / 1 Syne, sans-serif;
+  color: #0b0d12;
 }
 .fr-gate-note {
   font-size: 13px;

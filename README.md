@@ -1,67 +1,61 @@
-# Sheikh Robin Emon · UI/UX Portfolio
+# Sheikh Robin Emon · UI/UX portfolio
 
-**Live site: https://sheikhrobinemon-usf.github.io/UIUXPortfolio/**
+**Live site:** https://sheikhrobinemon-usf.github.io/UIUXPortfolio/
 
-Seven product-design case studies. Every one ships with a **complete, interactive web app and a native-style mobile app** that share the same data — add something on the phone and it appears on the web.
+Seven self-initiated product design concepts. Each has a case study and two working prototypes, a responsive web app and an iOS-style app, which share the same local data. All products, people and data are fictional.
 
 ![Portfolio home page](docs/home-desktop.jpg)
 
-## View it
+## Projects
 
-- **Online:** https://sheikhrobinemon-usf.github.io/UIUXPortfolio/
-- **A project directly:** `…/UIUXPortfolio/work/<slug>/` for the case study, `…/UIUXPortfolio/play/<slug>/?view=web` or `?view=mobile` for the prototypes.
-- **CRAVE fee-disclosure comparison:** [A · Subtotal only](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=subtotal) and [B · Estimated delivery total](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=estimate). Each variant has its own demo data and reset; the regular CRAVE prototype is unaffected.
-- **On your computer:** the site in this folder is built for the `/UIUXPortfolio/` path, so serve the repository's parent folder (for example `npx serve ..` from the repository) and open `/UIUXPortfolio/`, or run the source locally (below).
-
-| Slug | Product | Web | Mobile app |
+| Project | Case study | Design question | Prototype covers |
 | --- | --- | --- | --- |
-| [ecommerce](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/ecommerce/) | ATELIER · Editorial commerce | Shop, filters, product detail, bag, 3-step checkout, tracking, returns | Stories, search, option sheet, swipe-to-pay, orders |
-| [social](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/social/) | COMMON · Creative communities | Onboarding, feed scopes, critique posts, polls, composer, circles, DMs | Stories, double-tap like, comment sheet, create tab, chat |
-| [streaming](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/streaming/) | FRAME · Cinematic discovery | Profiles, autoplay hero, hover previews, episodes, custom player | New & Hot, vertical clips, downloads, landscape player |
-| [health](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/health/) | VITAL · Personal wellness | Rings, heart, sleep stages, nutrition, breathing, habits, trends, journal | Live workout, breathing, water, habits, night-mode sleep |
-| [finance](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/finance/) | MONETA · Personal finance | Net worth, transactions, budgets, subscriptions, goals, cards, transfers | Keypad pay with Face ID step, card carousel, plan |
-| [food](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/food/) | CRAVE · Local food delivery | Scroll-synced menu, required options, fees, live tracking, chat, rating | Collapsing header, dish sheet, cart bar, swipe to order, map sheet |
-| [stays](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/stays/) | ROAM · Slow travel & stays | Range calendar, linked map/list, price histogram, booking, trips, wishlists | Stepped search, map rail, swipe galleries, reserve bar, trips |
+| ATELIER | [Furniture e-commerce](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/ecommerce/) | Can shoppers see what each option costs, and when it arrives, before checkout? | Shop and filters, product options, bag, three-step checkout, order tracking, returns |
+| COMMON | [Creative community](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/social/) | Does tagged critique lead to more specific feedback than likes? | Onboarding, feed, critique posts, polls, composer, circles and events, messages |
+| FRAME | [Film streaming](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/streaming/) | Do previews on hover shorten the time to start watching? | Profiles, previews, title pages, player with captions and resume, downloads |
+| VITAL | [Wellness tracking](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/health/) | Does neutral, goal-based feedback make daily logging easier to keep up? | Summary, live workout, sleep, food and water, breathing, habits, trends, journal |
+| MONETA | [Personal finance](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/finance/) | Does linking transactions to budgets make overspending visible earlier? | Net worth, transactions, budgets, subscriptions, goals, cards, transfers |
+| CRAVE | [Food delivery](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/food/) | Does showing the full cost in the cart help people stay on budget? | Menus, required options, cart and fees, checkout, tracking, rating |
+| ROAM | [Holiday rentals](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/stays/) | Do total prices on map pins reduce surprises at booking? | Date search, linked map and list, filters, listing, booking, trips, wishlists |
 
-## What is in it
+Prototype URLs follow the pattern `/play/<slug>/?view=web` and `/play/<slug>/?view=mobile`. CRAVE also has two cart variants for a planned study: [subtotal only](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=subtotal) and [estimated total](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/play/food/?view=mobile&compare=estimate).
 
-- **WebGL project slider.** A hand-written WebGL renderer bends each project plane with scroll velocity, splits colour channels in motion and ripples under the pointer. Wheel, drag, swipe and arrow keys; `G` opens an overview grid.
-- **Cinematic transitions.** A loader tied to real image loading, letter-by-letter titles, a colour wash per project, a custom cursor and an image that expands into the case study.
-- **Case studies** with smooth scroll, scroll-lit text, both prototypes embedded live, a pinned journey of every flow, key screens, wireframes, the visual system, and a scroll-to-continue handoff to the next project.
-- **Fourteen apps.** Each product has its own brand, type and motion language, and a web and mobile app with long, complete flows. Fictional data lives in the browser; **Reset demo** restores it.
-- **Accessible and responsive.** Keyboard support, labelled controls, reduced-motion fallbacks, and layouts tested from 320 to 1920 px.
+## Status
+
+No usability testing has been done yet. Each case study states its hypothesis and what still needs to be tested. The CRAVE study script is ready in [docs/studies](docs/studies/crave-fee-disclosure.md); its sessions have not been run.
+
+## Built with
+
+Next.js (static export), React, TypeScript and Motion. The home page slider uses a small custom WebGL renderer. Tests use Playwright and axe.
 
 ## Folder structure
 
 ```
-/                 ← the published static site (served by GitHub Pages)
-  index.html, 404.html, .nojekyll, _next/, media/, fonts/
-  work/<slug>/    case studies
-  play/<slug>/    web + mobile prototypes
-  about/, contact/
-source/           ← Next.js source (app/, components/, lib/, public/, scripts/, tests/)
-docs/             ← plan, research, design systems, status, validation
+/          published static site, served by GitHub Pages
+source/    Next.js source: app/, components/, lib/, public/, scripts/, tests/
+docs/      research notes, design systems, validation, study materials
 ```
 
-## Edit and publish
+## Run and publish
 
 ```sh
 cd source
 npm ci
 npm run dev        # http://localhost:3000
-npm run publish    # builds and replaces the site at the repository root
+npm test           # Playwright
+npm run publish    # rebuilds the site at the repository root
 ```
 
-Commit and push the result to `main`; GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `(root)`) serves it.
-
-Tests: `npm run test:static` and `npm test` (Playwright) from `source/`. See [validation](docs/VALIDATION.md).
+Push to `main`; GitHub Pages deploys from `main` / `(root)`.
 
 ## Documentation
 
-- [Master plan](docs/MASTER_PLAN.md) · [Reference analysis](docs/REFERENCE_ANALYSIS.md) · [Product design research](docs/PRODUCT_DESIGN_RESEARCH.md)
-- [Design systems](docs/DESIGN_SYSTEM.md) · [Project status](docs/PROJECT_STATUS.md) · [Validation](docs/VALIDATION.md)
-- [CRAVE fee-disclosure study script](docs/studies/crave-fee-disclosure.md) · [Paid research advisory](docs/CONSULTANCY.md)
+- [Research notes](docs/RESEARCH.md): published usability research behind each project
+- [Design systems](docs/DESIGN_SYSTEM.md): palette, type and motion per product
+- [Validation](docs/VALIDATION.md): automated checks and results
+- [Image credits](docs/IMAGE_CREDITS.md): photo sources and licence
+- [CRAVE study script](docs/studies/crave-fee-disclosure.md) and [paid research options](docs/CONSULTANCY.md)
 
 ## Licence
 
-MIT for the code. Fonts are OFL (licences in `source/public/fonts/`). All data and people in the prototypes are fictional.
+MIT for the code. Fonts are under the SIL Open Font License (see `source/public/fonts/`).

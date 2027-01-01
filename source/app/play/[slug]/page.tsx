@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!project) return {};
   return {
     title: `${project.name} prototype · Sheikh Robin Emon`,
-    description: `Explore ${project.name}, a ${project.tag.toLowerCase()} product — web and mobile app prototypes.`,
+    description: `Web and iOS prototypes of ${project.name}, a ${project.tag.toLowerCase()} concept.`,
   };
 }
 export default async function Play({ params }: { params: Promise<{ slug: string }> }) {

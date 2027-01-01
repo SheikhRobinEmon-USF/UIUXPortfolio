@@ -218,7 +218,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
               }}
             >
               <Icon name="search" size={26} />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search walnut, lighting, bouclé…" aria-label="Search products" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search oak, lighting, bouclé…" aria-label="Search products" />
               <button type="button" className="kit-icon-btn" onClick={onClose} aria-label="Close search">
                 <Icon name="close" />
               </button>
@@ -236,7 +236,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
                   </div>
                   <div>
                     <h3>Trending</h3>
-                    {["bouclé", "travertine", "walnut", "gift under $100"].map((r) => (
+                    {["bouclé", "stoneware", "oak", "gift under $100"].map((r) => (
                       <button key={r} onClick={() => submit(r.replace("gift under $100", "tote"))}>
                         <Icon name="sparkle" size={16} /> {r}
                       </button>
@@ -257,7 +257,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
                         </span>
                       </motion.button>
                     ))}
-                    {!results.length && <p className="at-muted">Try “lamp”, “walnut” or “tote”.</p>}
+                    {!results.length && <p className="at-muted">Try “lamp”, “oak” or “tote”.</p>}
                   </div>
                 </div>
               )}
@@ -278,7 +278,7 @@ function Bag({ open, onClose, go }: { open: boolean; onClose: () => void; go: (p
   return (
     <Drawer open={open} onClose={onClose} title={<>Your bag <span className="at-muted">({s.count})</span></>} className="at-drawer" width={460}>
       {!s.bag.length ? (
-        <Empty icon="bag" title="Your bag is empty" text="Pieces you add will wait here — we'll keep them for 30 days." action={<button className="at-btn" onClick={() => { onClose(); go({ name: "shop" }); }}>Explore the collection</button>} />
+        <Empty icon="bag" title="Your bag is empty" text="Items you add are saved here for 30 days." action={<button className="at-btn" onClick={() => { onClose(); go({ name: "shop" }); }}>Explore the collection</button>} />
       ) : (
         <>
           <div className="at-free">
@@ -328,7 +328,7 @@ function Bag({ open, onClose, go }: { open: boolean; onClose: () => void; go: (p
               if (PROMOS[c]) {
                 s.setPromo(c);
                 setErr("");
-                toast(`${c} applied — ${PROMOS[c] * 100}% off`, { icon: "tag" });
+                toast(`${c} applied: ${PROMOS[c] * 100}% off`, { icon: "tag" });
               } else setErr("That code isn't valid. Try ATELIER10.");
             }}
           >
@@ -369,8 +369,8 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
       <section className="at-hero" ref={hero}>
         <motion.img src={stories[0].img} alt="A bouclé chair under an arc lamp in a terracotta room" style={{ scale, y }} initial={{ clipPath: "inset(12% 8% 12% 8%)" }} animate={{ clipPath: "inset(0% 0% 0% 0%)" }} transition={{ duration: 1.4, ease }} />
         <div className="at-hero-copy">
-          <motion.span className="at-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>The Autumn Edit · 2026</motion.span>
-          <SplitText as="h1" text="Objects for a quieter life." delay={0.3} />
+          <motion.span className="at-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>Autumn collection · 2026</motion.span>
+          <SplitText as="h1" text="Furniture and lighting, made to order." delay={0.3} />
           <motion.div className="at-hero-cta" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease }}>
             <button className="at-btn light" onClick={() => go({ name: "shop" })}>Shop the edit</button>
             <button className="at-link light" onClick={() => go({ name: "product", id: "arc" })}>The Arc Lounge Set →</button>
@@ -420,13 +420,13 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-story">
         <Reveal className="at-story-img">
-          <img src={stories[1].img} alt="Walnut stool and fluted side table in afternoon light" loading="lazy" />
+          <img src={stories[1].img} alt="Oak bedside table with books" loading="lazy" />
         </Reveal>
         <div className="at-story-copy">
           <span className="at-kicker">Maker spotlight</span>
-          <SplitText as="h2" text="Holz & Hand carve each piece from a single block of walnut." />
+          <SplitText as="h2" text="Holz & Hand make our oak furniture in Vienna." />
           <Reveal delay={0.2}>
-            <p>In a small workshop outside Vienna, three woodworkers turn FSC-certified walnut into furniture that is meant to be inherited. Nothing is veneered; every grain is its own.</p>
+            <p>A three-person workshop that builds our stools and tables from solid, FSC-certified oak. No veneers, and each piece is oiled by hand before it ships.</p>
             <div className="at-story-actions">
               <button className="at-btn" onClick={() => go({ name: "product", id: "arch" })}>Shop the Arch Stool</button>
               <button className="at-link" onClick={() => go({ name: "product", id: "column" })}>Column Side Table →</button>
@@ -437,7 +437,7 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-values">
         {[
-          ["truck", "Delivered with care", "Free over $250. White-glove to the room of your choice."],
+          ["truck", "Free delivery over $250", "White-glove delivery to the room of your choice is extra."],
           ["refresh", "30-day returns", "Changed your mind? We collect from your door."],
           ["leaf", "Made to last", "Solid materials, repairable construction, 10-year frame warranty."],
         ].map(([i, t, d], k) => (
@@ -451,7 +451,7 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-section">
         <div className="at-section-head">
-          <SplitText as="h2" text="Most loved" />
+          <SplitText as="h2" text="Best sellers" />
         </div>
         <div className="at-grid cols-4">
           {[...products].sort((a, b) => b.reviews - a.reviews).slice(0, 4).map((p, i) => (
@@ -482,13 +482,13 @@ function Shop({ cat, q, go, quick }: { cat?: string; q?: string; go: (p: Page) =
   useEffect(() => {
     setQuery(q || "");
   }, [q]);
-  const materials = ["Walnut", "Bouclé", "Glass", "Clay", "Canvas", "Steel"];
+  const materials = ["Oak", "Bouclé", "Steel", "Stoneware", "Canvas"];
   const list = useMemo(() => {
     let l = products.filter(
       (p) =>
         (!cats.length || cats.includes(p.cat)) &&
         (!bands.length || bands.some((b) => PRICE_BANDS.find((x) => x.label === b)!.test(p.price))) &&
-        (!mats.length || mats.some((m) => (p.material + p.name).toLowerCase().includes(m.toLowerCase().replace("clay", "terracotta").replace("glass", "glass")))) &&
+        (!mats.length || mats.some((m) => (p.material + p.name).toLowerCase().includes(m.toLowerCase()))) &&
         (!query || (p.name + p.material + p.cat + p.maker).toLowerCase().includes(query.toLowerCase())),
     );
     if (sort === "low") l = [...l].sort((a, b) => a.price - b.price);
@@ -754,7 +754,7 @@ function ProductPage({ id, go, quick }: { id: string; go: (p: Page) => void; qui
             <motion.button className={`at-btn block at-add ${state}`} onClick={addToBag} disabled={state !== "idle"} whileTap={{ scale: 0.97 }}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={state} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.25 }}>
-                  {state === "idle" && <>Add to bag — {money(price * qty)}</>}
+                  {state === "idle" && <>Add to bag · {money(price * qty)}</>}
                   {state === "adding" && <span className="at-dots"><i /><i /><i /></span>}
                   {state === "added" && <><Icon name="check" size={18} /> Added to bag</>}
                 </motion.span>
@@ -764,7 +764,7 @@ function ProductPage({ id, go, quick }: { id: string; go: (p: Page) => void; qui
               <Icon name="heart" fill={saved} />
             </button>
           </div>
-          {p.stock && <p className="at-stock"><span /> Low stock — only {p.stock} left in {color}</p>}
+          {p.stock && <p className="at-stock"><span /> Only {p.stock} left in {color}</p>}
           <div className="at-delivery">
             <Icon name="truck" />
             <div>
@@ -1124,7 +1124,7 @@ function Checkout({ go }: { go: (p: Page) => void }) {
                     onChange: (event) => setCard({ ...card, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) }),
                   })}
                 </div>
-                <p className="at-fine"><Icon name="lock" size={14} /> Demo only — no payment is processed. Use any 16 digits.</p>
+                <p className="at-fine"><Icon name="lock" size={14} /> Demo only. No payment is processed; use any 16 digits.</p>
               </div>
             )}
         </motion.div>
@@ -1198,7 +1198,7 @@ function Confirmation({ id, go }: { id: string; go: (p: Page) => void }) {
         </svg>
       </motion.div>
       <span className="at-kicker">Order {o.id}</span>
-      <SplitText as="h1" text={`Thank you — it's on its way.`} delay={0.3} />
+      <SplitText as="h1" text={`Thanks, your order is confirmed.`} delay={0.3} />
       <p>A confirmation is on its way to your inbox. We'll send updates as your pieces are packed and delivered.</p>
       <div className="at-confirm-grid">
         <div className="at-panel">
@@ -1428,7 +1428,7 @@ export default function AtelierWeb() {
           <div className="at-footer-big">ATELIER</div>
           <div className="at-footer-cols">
             <form onSubmit={(e) => e.preventDefault()}>
-              <label htmlFor="at-news">Letters from the studio — once a month.</label>
+              <label htmlFor="at-news">Monthly newsletter: new products and restocks.</label>
               <div><input id="at-news" placeholder="Email address" type="email" /><button className="at-btn light">Subscribe</button></div>
             </form>
             <nav aria-label="Footer">

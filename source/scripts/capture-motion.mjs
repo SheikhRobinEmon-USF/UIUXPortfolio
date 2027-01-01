@@ -25,7 +25,7 @@ try {
     if (attempt === 29) throw new Error("Static export is unavailable");
     await setTimeout(200);
   }
-  await mkdir("docs", { recursive: true });
+  await mkdir("../docs", { recursive: true });
   await mkdir(scratch, { recursive: true });
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -90,7 +90,7 @@ try {
   await page.locator(".ledger-entry").first().getByRole("button", { name: "Edit" }).click();
   await setTimeout(750);
   await context.close();
-  await video.saveAs("docs/project-transitions.webm");
+  await video.saveAs("../docs/project-transitions.webm");
 } finally {
   await browser?.close();
   server.kill();

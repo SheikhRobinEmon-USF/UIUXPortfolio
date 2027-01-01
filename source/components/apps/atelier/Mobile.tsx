@@ -131,7 +131,7 @@ function SearchTab({ nav }: { nav: Nav }) {
       <h1 className="atm-title">Search</h1>
       <form className="atm-search" onSubmit={(e) => { e.preventDefault(); s.remember(q); }}>
         <Icon name="search" size={18} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Walnut, lamp, bouclé…" aria-label="Search" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Oak, lamp, bouclé…" aria-label="Search" />
         {q && <button type="button" onClick={() => setQ("")} aria-label="Clear"><Icon name="close" size={16} /></button>}
       </form>
       {!q ? (
@@ -155,7 +155,7 @@ function SearchTab({ nav }: { nav: Nav }) {
         <>
           <p className="atm-count">{res.length} results</p>
           <div className="atm-grid">{res.map((p, i) => <Tile key={p.id} p={p} nav={nav} i={i} />)}</div>
-          {!res.length && <Empty icon="search" title="No matches" text="Try “lamp” or “walnut”." />}
+          {!res.length && <Empty icon="search" title="No matches" text="Try “lamp” or “oak”." />}
         </>
       )}
     </div>
@@ -317,7 +317,7 @@ function BagTab({ nav }: { nav: Nav }) {
     <div className="ph-pad-top">
       <h1 className="atm-title">Bag <span>{s.count ? `${s.count} items` : ""}</span></h1>
       {!s.bag.length ? (
-        <Empty icon="bag" title="Your bag is empty" text="Find something you'll keep for years." action={<button className="ph-btn" onClick={() => nav.tab("home")}>Start shopping</button>} />
+        <Empty icon="bag" title="Your bag is empty" text="Save items from the shop to find them here." action={<button className="ph-btn" onClick={() => nav.tab("home")}>Start shopping</button>} />
       ) : (
         <>
           <div className="atm-free">

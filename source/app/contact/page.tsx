@@ -3,9 +3,9 @@ import { route } from "../../lib/projects";
 import Cursor from "../../components/home/Cursor";
 
 export const metadata: Metadata = {
-  title: "Connect · Sheikh Robin Emon",
+  title: "Contact · Sheikh Robin Emon",
   description:
-    "Connect with Sheikh Robin Emon about product design, interaction design and frontend opportunities.",
+    "Contact Sheikh Robin Emon about product design, UX and front-end roles.",
 };
 
 const channels = [
@@ -20,7 +20,7 @@ const channels = [
     href: "https://www.linkedin.com/in/sheikh-robin-emon-2807a1146",
   },
   {
-    title: "Connect on GitHub",
+    title: "GitHub",
     value: "SheikhRobinEmon-USF",
     href: "https://github.com/SheikhRobinEmon-USF",
   },
@@ -36,13 +36,13 @@ export default function Contact() {
       </header>
       <section className="profile-layout">
         <div>
-          <p className="eyebrow">United States</p>
+          <p className="eyebrow">Tampa, Florida</p>
           <h1>
-            Let’s <em>talk.</em>
+            Get in <em>touch.</em>
           </h1>
           <p>
-            I’m open to roles and collaborations in UI/UX, product design,
-            interaction and creative frontend development.
+            I&rsquo;m open to roles in product design, UX and front-end
+            development. Email is the quickest way to reach me.
           </p>
         </div>
         <ul className="contact-channels" aria-label="Contact methods">

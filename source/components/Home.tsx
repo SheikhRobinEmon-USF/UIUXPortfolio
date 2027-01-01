@@ -391,7 +391,7 @@ export default function Home() {
             href={route(`/work/${p.slug}/`)}
             onClick={(e) => open(i, e)}
             tabIndex={grid || i === active ? 0 : -1}
-            aria-label={`${p.name} — ${p.tag}. ${i === active ? "Open case study" : "Select project"}`}
+            aria-label={`${p.name}, ${p.tag}. ${i === active ? "Open case study" : "Select project"}`}
             draggable={false}
           >
             <img {...projectArtwork(p.slug)} sizes="50vw" alt="" draggable={false} />
@@ -408,7 +408,7 @@ export default function Home() {
       <header className="home-header">
         <a href={route("/")} className="home-id">
           <strong>Sheikh Robin Emon</strong>
-          <span>Product designer — UI/UX, interaction & front-end</span>
+          <span>Product designer · UX, interaction and front-end</span>
         </a>
         <nav aria-label="Portfolio">
           <button className={`home-grid-btn ${grid ? "on" : ""}`} onClick={() => toggleGrid()} aria-pressed={grid}>
@@ -453,10 +453,10 @@ export default function Home() {
         <AnimatePresence mode="wait">
           <motion.div key={project.slug} className="home-info" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.5, ease }}>
             <span className="home-tag">
-              {pad(active + 1)} — {project.label}
+              {pad(active + 1)} · {project.label}
             </span>
             <p>
-              {project.line} <span>{project.tag}.</span>
+              {project.line}
             </p>
             <div className="home-ctas">
               <a href={route(`/work/${project.slug}/`)} className="home-cta" onClick={(e) => {

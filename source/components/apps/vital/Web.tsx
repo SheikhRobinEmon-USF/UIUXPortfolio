@@ -127,7 +127,7 @@ function HabitList({ date }: { date: string }) {
               aria-pressed={on}
               onClick={() => {
                 const now = s.toggleHabit(date, h.id);
-                if (now) toast(`${h.name} — ${s.streak(h.id) + 1} day streak`, { icon: "flame" });
+                if (now) toast(`${h.name}: ${s.streak(h.id) + 1}-day streak`, { icon: "flame" });
               }}
               style={{ "--hc": h.color } as React.CSSProperties}
             >
@@ -284,7 +284,7 @@ function Habits() {
       <Card title={`Habits on ${dayLabel(s.date)}`} className="span2">
         <HabitList date={s.date} />
         <form className="vt-add-habit" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { s.addHabit(name.trim()); setName(""); } }}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Add a small habit — e.g. ‘Floss’" aria-label="New habit" maxLength={40} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New habit, e.g. Floss" aria-label="New habit" maxLength={40} />
           <button className="vt-btn" disabled={!name.trim()}>Add</button>
         </form>
       </Card>
@@ -331,7 +331,7 @@ function Trends() {
         <LineChart data={vals} labels={days.map((d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }))} color="#173d35" height={220} onScrub={setAt} baseline={avg} label={`${metric} trend`} format={(v) => `${v} ${unit}`} />
         <div className={`vt-compare ${better ? "up" : "down"}`}>
           <Icon name={better ? "out" : "in"} size={18} />
-          {Math.abs(Math.round(((avg - prevAvg) / prevAvg) * 1000) / 10)}% {avg > prevAvg ? "higher" : "lower"} than the previous {range} days — {better ? "trending in a good direction." : "worth keeping an eye on."}
+          {Math.abs(Math.round(((avg - prevAvg) / prevAvg) * 1000) / 10)}% {avg > prevAvg ? "higher" : "lower"} than the previous {range} days.
         </div>
       </Card>
     </div>
@@ -480,7 +480,7 @@ export default function VitalWeb() {
         onFinish={(min, kcal, hr, km) => {
           s.logWorkout({ date: TODAY, type: live!, min, kcal, hr, km });
           s.setDate(TODAY);
-          toast("Workout saved — rings updated", { icon: "flame" });
+          toast("Workout saved. Rings updated.", { icon: "flame" });
         }}
       />
     </div>

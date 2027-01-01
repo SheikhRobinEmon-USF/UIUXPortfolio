@@ -81,7 +81,7 @@ function Overview({ go, openTxn, send }: { go: (p: Page) => void; openTxn: (t: T
           <motion.i className="in" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 1, ease }} />
           <motion.i className="out" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (s.spending / Math.max(1, s.income)) * 100)}%` }} transition={{ duration: 1, ease, delay: 0.2 }} />
         </div>
-        <div className="mn-insight"><Icon name="sparkle" size={16} /> Dining is 18% lower than October. Nice — that's {usd(54, false)} toward Lisbon.</div>
+        <div className="mn-insight"><Icon name="sparkle" size={16} /> Dining is 18% lower than October, which leaves {usd(54, false)} for the Lisbon goal.</div>
       </section>
       <section className="mn-card">
         <header className="mn-head"><h2>Upcoming</h2><button className="mn-link" onClick={() => go("subscriptions")}>Manage →</button></header>

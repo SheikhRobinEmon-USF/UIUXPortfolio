@@ -45,11 +45,7 @@ export function ProfileGate({ onPick, compact = false }: { onPick: (id: string) 
             whileHover={{ y: -6 }}
           >
             <span className="fr-avatar" style={{ background: p.color }}>
-              <svg viewBox="0 0 60 60" aria-hidden="true">
-                <circle cx="21" cy="25" r="3.2" fill="#0b0d12" />
-                <circle cx="39" cy="25" r="3.2" fill="#0b0d12" />
-                <path d={p.kids ? "M18 36 Q30 48 42 36" : "M20 38 Q30 44 40 38"} stroke="#0b0d12" strokeWidth="3" fill="none" strokeLinecap="round" />
-              </svg>
+              <span className="fr-avatar-initial" aria-hidden="true">{p.name[0]}</span>
             </span>
             {p.name}
           </motion.button>

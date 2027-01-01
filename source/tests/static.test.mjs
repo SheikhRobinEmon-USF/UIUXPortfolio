@@ -28,10 +28,10 @@ test("homepage renders the project index and accessible landmarks", () => {
 test("fonts, captioned clips and stills ship with the export", () => {
   for (const f of ["manrope", "instrument-serif", "fraunces", "bricolage", "space-grotesk", "dm-sans", "inter-tight", "jetbrains-mono", "syne"])
     assert.ok(fs.statSync(`out/fonts/${f}.woff2`).size > 5000, f);
-  for (const title of ["earth", "rain", "orbit", "blue"])
-    for (const ep of [0, 1, 2]) {
-      assert.ok(fs.statSync(`out/media/${title}-${ep}.mp4`).size > 5000);
-      assert.ok(fs.readFileSync(`out/media/${title}-${ep}.vtt`, "utf8").startsWith("WEBVTT"));
-      assert.ok(fs.existsSync(`out/media/still-${title}-${ep}.webp`));
-    }
+  const clips = ["earth-0", "earth-1", "earth-2", "rain-0", "rain-1", "rain-2", "orbit-0", "orbit-1", "orbit-2", "blue-0", "blue-1", "blue-2", "smash-0", "margins-0", "arch-0"];
+  for (const clip of clips) {
+    assert.ok(fs.statSync(`out/media/clips/${clip}.mp4`).size > 5000, clip);
+    assert.ok(fs.readFileSync(`out/media/clips/${clip}.vtt`, "utf8").startsWith("WEBVTT"), clip);
+    assert.ok(fs.existsSync(`out/media/clips/${clip}.webp`), clip);
+  }
 });

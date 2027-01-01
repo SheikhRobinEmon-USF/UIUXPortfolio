@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: WorkProps): Promise<Metadata>
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
   return {
-    title: `${project.name} — ${project.tag} · Sheikh Robin Emon`,
+    title: `${project.name}, ${project.tag.toLowerCase()} case study · Sheikh Robin Emon`,
     description: caseStudies[project.slug].concept,
   };
 }

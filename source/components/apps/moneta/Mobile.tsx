@@ -48,7 +48,7 @@ function HomeTab({ nav, openTxn }: { nav: Nav; openTxn: (t: Txn) => void }) {
           </motion.div>
         ))}
       </div>
-      <div className="mnm-insight"><Icon name="sparkle" size={16} /> You're {usd(54, false)} under your dining budget — want to move it to Lisbon?<button onClick={() => { s.contribute("g1", 54); toast("$54 moved to Lisbon trip", { icon: "target" }); }}>Move</button></div>
+      <div className="mnm-insight"><Icon name="sparkle" size={16} /> You're {usd(54, false)} under your dining budget. Move it to the Lisbon goal?<button onClick={() => { s.contribute("g1", 54); toast("$54 moved to Lisbon trip", { icon: "target" }); }}>Move</button></div>
       <div className="ph-section-title"><h2>Recent</h2><button onClick={() => nav.tab("activity")}>See all</button></div>
       <div className="mnm-list">{s.txns.slice(0, 6).map((t) => <TxnRow key={t.id} t={t} onClick={() => openTxn(t)} hidden={s.hidden} />)}</div>
     </div>

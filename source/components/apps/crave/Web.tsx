@@ -468,7 +468,7 @@ function Checkout({ go, mode, setMode }: { go: (p: Page) => void; mode: "deliver
             <span>{usd(l.unit * l.qty)}</span>
           </div>
         ))}
-        <form className="cr-promo-form" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (PROMO[c]) { s.setPromo(c); toast(`${c} applied`, { icon: "tag" }); } else toast("Code not valid — try CRAVE5"); }}>
+        <form className="cr-promo-form" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (PROMO[c]) { s.setPromo(c); toast(`${c} applied`, { icon: "tag" }); } else toast("Code not valid. Try CRAVE5."); }}>
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder={s.promo ? `${s.promo} applied` : "Promo code"} aria-label="Promo code" />
           <button type="submit">Apply</button>
         </form>
@@ -513,7 +513,7 @@ function Checkout({ go, mode, setMode }: { go: (p: Page) => void; mode: "deliver
         >
           {placing ? <span className="cr-spin" /> : <>Place order · {usd(f.total)}</>}
         </motion.button>
-        <p className="cr-fine">Simulated order — nothing is charged.</p>
+        <p className="cr-fine">Simulated order. Nothing is charged.</p>
       </aside>
     </div>
   );
@@ -545,7 +545,7 @@ function Track({ id, go }: { id: string; go: (p: Page) => void }) {
     setTyping(true);
     setTimeout(() => {
       setTyping(false);
-      setMsgs((m) => [...m, { me: false, t: o!.stage < 2 ? "Waiting at the restaurant — food's almost ready!" : "Got it, see you in a few minutes 👍" }]);
+      setMsgs((m) => [...m, { me: false, t: o!.stage < 2 ? "At the restaurant now, food is almost ready." : "Got it, see you in a few minutes." }]);
     }, 1600);
   }
   return (

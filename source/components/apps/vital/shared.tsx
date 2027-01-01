@@ -322,9 +322,9 @@ export function Breathe({ compact = false }: { compact?: boolean }) {
 
 export function Insight({ d }: { d: ReturnType<ReturnType<typeof useVital>["day"]> }) {
   const lines = [
-    d.move >= 520 ? "You closed your Move ring — lovely." : `${520 - d.move} kcal to close Move. A 15-minute walk would do it.`,
-    d.sleep >= 7.5 ? `You slept ${d.sleep}h — above your 7-day average.` : "A slightly earlier night could help tomorrow feel easier.",
-    d.resting < 60 ? "Resting heart rate is in your usual calm range." : "Resting heart rate is a little higher than usual — be gentle with yourself.",
+    d.move >= 520 ? "Move ring closed for today." : `${520 - d.move} kcal to close Move. A 15-minute walk would do it.`,
+    d.sleep >= 7.5 ? `You slept ${d.sleep} h, above your 7-day average.` : "Sleep was below your 7-day average.",
+    d.resting < 60 ? "Resting heart rate is within your usual range." : "Resting heart rate is higher than your usual range.",
   ];
   return (
     <div className="vt-insight">
