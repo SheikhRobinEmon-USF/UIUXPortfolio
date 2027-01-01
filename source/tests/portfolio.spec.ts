@@ -285,7 +285,8 @@ test.describe("product journeys", () => {
     await page.getByLabel("Amount in dollars").fill("25");
     await page.getByRole("button", { name: "Review" }).click();
     await page.getByRole("button", { name: /Send \$25.00/ }).click();
-    await expect(page.getByText("$25.00 sent")).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Payment sent" })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole("dialog").locator(".mn-pr-amt")).toHaveText("$25.00");
   });
 
   test("CRAVE: required choice, cart, fees, order and tracking", async ({ page }) => {
@@ -352,7 +353,8 @@ test.describe("mobile app journeys", () => {
     await page.getByRole("button", { name: "2", exact: true }).click();
     await page.getByRole("button", { name: /Review \$42.00/ }).click();
     await page.getByRole("button", { name: /Confirm with Face ID/ }).click();
-    await expect(page.locator(".mnm-done")).toContainText("$42.00", { timeout: 5000 });
+    await expect(page.locator(".mn-pr.mobile")).toContainText("Payment sent", { timeout: 5000 });
+    await expect(page.locator(".mn-pr.mobile .mn-pr-amt")).toHaveText("$42.00");
   });
 
   test("ROAM mobile: map toggle and listing reserve bar", async ({ page }) => {

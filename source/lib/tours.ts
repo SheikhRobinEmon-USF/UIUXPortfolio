@@ -112,6 +112,7 @@ export const tours: Record<string, Tour> = {
       "Subscriptions with a guided cancel flow",
       "Goals: create and contribute",
       "Transfer money with review and confirm",
+      "Payment recovery: on the review step, set the bank response to declined, verification or no response",
     ],
     mobile: [
       "Scrub the balance chart",
@@ -120,6 +121,7 @@ export const tours: Record<string, Tour> = {
       "Confirm with the simulated Face ID step",
       "Open a transaction and recategorise it",
       "Add money to a savings goal",
+      "Send with “No response”, then try paying the same person again",
     ],
     notes: [
       "Custom number keypad for amounts",

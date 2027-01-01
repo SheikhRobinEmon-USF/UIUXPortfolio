@@ -1,6 +1,7 @@
 "use client";
 
 import { useStore, uid, TODAY, addDays } from "../../kit/store";
+import { canSubmit, cancel as cancelAttempt, checkStatus, firstResponse, metrics, verify as verifyAttempt, type Attempt, type Scenario } from "./payments";
 
 export type Cat = { id: string; name: string; icon: string; color: string };
 export const cats: Cat[] = [
@@ -110,6 +111,9 @@ export function useMoneta() {
   const [goals, setGoals] = useStore<Goal[]>("finance", "goals", seedGoals);
   const [cards, setCards] = useStore<Card[]>("finance", "cards", seedCards);
   const [hidden, setHidden] = useStore<boolean>("finance", "hidden", false);
+  const [payments, setPayments] = useStore<Attempt[]>("finance", "payments", []);
+  const [dupBlocked, setDupBlocked] = useStore<number>("finance", "payments-blocked", 0);
+  const [scenario, setScenario] = useStore<Scenario>("finance", "bank-response", "approve");
 
   const netWorth = accounts.reduce((a, x) => a + x.balance, 0);
   const monthKey = TODAY.slice(0, 7);
@@ -151,13 +155,71 @@ export function useMoneta() {
     setTxns((ts) => [{ id: uid("t"), date: TODAY, merchant: `To goal: ${goals.find((x) => x.id === gid)?.name}`, amount: -amount, cat: "transfer", account: from }, ...ts]);
   };
   const addGoal = (g: Omit<Goal, "id" | "saved">) => setGoals((gs) => [...gs, { ...g, id: uid("g"), saved: 0 }]);
-  function send(to: string, amount: number, from: string, memo: string) {
+  function send(to: string, amount: number, from: string, memo: string, note?: string) {
     const c = contacts.find((x) => x.id === to)!;
     setAccounts((as) => as.map((a) => (a.id === from ? { ...a, balance: Math.round((a.balance - amount) * 100) / 100 } : a)));
-    const t: Txn = { id: uid("t"), date: TODAY, merchant: `To ${c.name}`, amount: -amount, cat: "transfer", account: from, note: memo, pending: true };
+    const t: Txn = { id: uid("t"), date: TODAY, merchant: `To ${c.name}`, amount: -amount, cat: "transfer", account: from, note: note || memo, pending: true };
     setTxns((ts) => [t, ...ts]);
     return t;
   }
+  /** Undo a hold placed while a payment's outcome was unknown. */
+  function release(a: Attempt) {
+    if (!a.txnId) return;
+    setAccounts((as) => as.map((x) => (x.id === a.from ? { ...x, balance: Math.round((x.balance + a.amount) * 100) / 100 } : x)));
+    setTxns((ts) => ts.filter((t) => t.id !== a.txnId));
+  }
+  const savePayment = (a: Attempt) => setPayments((ps) => (ps.some((p) => p.id === a.id) ? ps.map((p) => (p.id === a.id ? a : p)) : [a, ...ps]));
+
+  /**
+   * Submit a payment to the simulated bank. Returns the attempt, or the
+   * unresolved attempt that blocks it. Money only leaves the account when the
+   * bank approves; an unknown outcome places a hold that is released if the
+   * bank later reports a failure.
+   */
+  function pay(draft: { to: string; amount: number; from: string; memo: string; retryOf?: string }): { attempt: Attempt } | { blocked: Attempt; reason: string } {
+    const check = canSubmit(payments, draft.to);
+    if ("blocking" in check) {
+      setDupBlocked((n) => n + 1);
+      return { blocked: check.blocking, reason: check.reason };
+    }
+    const c = contacts.find((x) => x.id === draft.to)!;
+    let a: Attempt = { id: uid("pay"), toName: c.name, checks: 0, createdAt: Date.now(), scenario, ...draft, ...firstResponse(scenario) };
+    if (a.status === "succeeded") a = { ...a, txnId: send(draft.to, draft.amount, draft.from, draft.memo).id };
+    if (a.status === "unknown") a = { ...a, txnId: send(draft.to, draft.amount, draft.from, draft.memo, "On hold until your bank confirms").id };
+    savePayment(a);
+    setScenario("approve");
+    return { attempt: a };
+  }
+  function checkPayment(id: string) {
+    const a = payments.find((p) => p.id === id);
+    if (!a) return undefined;
+    const next = checkStatus(a);
+    if (next.status === "declined") {
+      release(a);
+      next.txnId = undefined;
+    }
+    if (next.status === "succeeded" && a.txnId) setTxns((ts) => ts.map((t) => (t.id === a.txnId ? { ...t, note: a.memo || undefined } : t)));
+    savePayment(next);
+    return next;
+  }
+  function verifyPayment(id: string) {
+    const a = payments.find((p) => p.id === id);
+    if (!a) return undefined;
+    let next = verifyAttempt(a);
+    if (next.status === "succeeded" && a.status !== "succeeded") next = { ...next, txnId: send(a.to, a.amount, a.from, a.memo).id };
+    savePayment(next);
+    return next;
+  }
+  function cancelPayment(id: string) {
+    const a = payments.find((p) => p.id === id);
+    if (!a) return undefined;
+    const next = cancelAttempt(a);
+    savePayment(next);
+    return next;
+  }
+  /** Count a duplicate the interface refused before it reached the bank. */
+  const recordBlocked = () => setDupBlocked((n) => n + 1);
+  const paymentKpis = metrics(payments, dupBlocked);
   function move(from: string, to: string, amount: number) {
     setAccounts((as) => as.map((a) => (a.id === from ? { ...a, balance: a.balance - amount } : a.id === to ? { ...a, balance: a.balance + amount } : a)));
     setTxns((ts) => [{ id: uid("t"), date: TODAY, merchant: `Transfer to ${accounts.find((a) => a.id === to)?.name}`, amount: -amount, cat: "transfer", account: from }, ...ts]);
@@ -165,7 +227,7 @@ export function useMoneta() {
   const freeze = (id: string) => setCards((cs) => cs.map((c) => (c.id === id ? { ...c, frozen: !c.frozen } : c)));
   const cardLimit = (id: string, limit: number) => setCards((cs) => cs.map((c) => (c.id === id ? { ...c, limit } : c)));
   const newCard = (name: string) => setCards((cs) => [...cs, { id: uid("c"), name, mask: String(1000 + Math.floor(Math.random() * 8999)), exp: "12/29", frozen: false, limit: 300, spent: 0, tone: [["#2bc48a", "#3a5ef0"], ["#f2c94c", "#f2994a"], ["#56ccf2", "#c86bf0"]][cs.length % 3] as [string, string], virtual: true }]);
-  return { accounts, txns, budgets, subs, goals, cards, hidden, setHidden, netWorth, monthTx, spentBy, income, spending, history, recat, note, split, setLimit, cancelSub, resumeSub, contribute, addGoal, send, move, freeze, cardLimit, newCard };
+  return { accounts, txns, budgets, subs, goals, cards, hidden, setHidden, payments, scenario, setScenario, pay, checkPayment, verifyPayment, cancelPayment, recordBlocked, paymentKpis, netWorth, monthTx, spentBy, income, spending, history, recat, note, split, setLimit, cancelSub, resumeSub, contribute, addGoal, send, move, freeze, cardLimit, newCard };
 }
 
 export const usd = (n: number, cents = true) => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });

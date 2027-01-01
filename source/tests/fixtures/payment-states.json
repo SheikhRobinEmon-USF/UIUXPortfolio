@@ -1,0 +1,427 @@
+[
+ {
+  "id": "sent",
+  "label": "Approved on first attempt",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "succeeded",
+    "scenario": "approve",
+    "ageMinutes": 1,
+    "checks": 0
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "done",
+   "title": "Payment sent",
+   "primary": "",
+   "canRetry": false,
+   "money": "moved"
+  }
+ },
+ {
+  "id": "declined-funds",
+  "label": "Declined for insufficient funds",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "declined",
+    "scenario": "decline_funds",
+    "ageMinutes": 1,
+    "checks": 0,
+    "decline": "insufficient_funds"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "change_source",
+   "title": "Payment declined",
+   "primary": "Choose another account",
+   "canRetry": true,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "declined-limit",
+  "label": "Declined over the daily limit",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 3000,
+    "memo": "",
+    "status": "declined",
+    "scenario": "decline_limit",
+    "ageMinutes": 1,
+    "checks": 0,
+    "decline": "limit_exceeded"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "change_amount",
+   "title": "Over your daily limit",
+   "primary": "Change amount",
+   "canRetry": true,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "declined-recipient",
+  "label": "Rejected by the recipient's bank",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "declined",
+    "scenario": "decline_recipient",
+    "ageMinutes": 1,
+    "checks": 0,
+    "decline": "recipient_rejected"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "check_recipient",
+   "title": "Recipient's bank rejected it",
+   "primary": "Check recipient details",
+   "canRetry": false,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "verify",
+  "label": "Waiting for verification",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "requires_action",
+    "scenario": "verify",
+    "ageMinutes": 2,
+    "checks": 0
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "verify",
+   "title": "Verify this payment",
+   "primary": "Verify with Face ID",
+   "canRetry": false,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "verify-expired",
+  "label": "Verification window passed",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "requires_action",
+    "scenario": "verify",
+    "ageMinutes": 20,
+    "checks": 0
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "verify_expired",
+   "title": "Verification expired",
+   "primary": "Start again",
+   "canRetry": true,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "unknown",
+  "label": "Outcome unknown, not yet checked",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "unknown",
+    "scenario": "unknown_then_success",
+    "ageMinutes": 1,
+    "checks": 0
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "check_status",
+   "title": "Payment status pending",
+   "primary": "Check payment status",
+   "canRetry": false,
+   "money": "held"
+  }
+ },
+ {
+  "id": "unknown-checked",
+  "label": "Outcome unknown after one check",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "unknown",
+    "scenario": "unknown_slow",
+    "ageMinutes": 1,
+    "checks": 1
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "check_status",
+   "title": "Payment status pending",
+   "primary": "Check payment status",
+   "canRetry": false,
+   "money": "held"
+  }
+ },
+ {
+  "id": "unknown-support",
+  "label": "Outcome unknown after three checks",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "unknown",
+    "scenario": "unknown_slow",
+    "ageMinutes": 1,
+    "checks": 3
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "contact_support",
+   "title": "Still no confirmation",
+   "primary": "Check payment status",
+   "canRetry": false,
+   "money": "held"
+  }
+ },
+ {
+  "id": "unknown-confirmed",
+  "label": "Unknown, then confirmed by the bank",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "succeeded",
+    "scenario": "unknown_then_success",
+    "ageMinutes": 1,
+    "checks": 1,
+    "resolvedAfterUnknown": true
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "done",
+   "title": "Confirmed by your bank",
+   "primary": "",
+   "canRetry": false,
+   "money": "moved"
+  }
+ },
+ {
+  "id": "unknown-failed",
+  "label": "Unknown, then failed",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "declined",
+    "scenario": "unknown_then_fail",
+    "ageMinutes": 1,
+    "checks": 1,
+    "resolvedAfterUnknown": true
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "retry",
+   "title": "Payment didn't go through",
+   "primary": "Try again",
+   "canRetry": true,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "cancelled",
+  "label": "Cancelled by the customer",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "cancelled",
+    "scenario": "verify",
+    "ageMinutes": 1,
+    "checks": 0,
+    "cancelReason": "customer"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "cancelled",
+   "title": "Payment cancelled",
+   "primary": "Start again",
+   "canRetry": true,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "verified",
+  "label": "Verified, then sent",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "succeeded",
+    "scenario": "verify",
+    "ageMinutes": 1,
+    "checks": 0,
+    "verified": true
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "done",
+   "title": "Payment sent",
+   "primary": "",
+   "canRetry": false,
+   "money": "moved"
+  }
+ },
+ {
+  "id": "retry-pending",
+  "label": "Declined, retry still unconfirmed",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "declined",
+    "scenario": "decline_funds",
+    "ageMinutes": 5,
+    "checks": 0,
+    "decline": "insufficient_funds"
+   },
+   {
+    "id": "p2",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "sav",
+    "amount": 125,
+    "memo": "",
+    "status": "unknown",
+    "scenario": "unknown_then_success",
+    "ageMinutes": 1,
+    "checks": 0,
+    "retryOf": "p1"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "retry_pending",
+   "title": "A retry is still in progress",
+   "primary": "Check the newer attempt",
+   "canRetry": false,
+   "money": "not_moved"
+  }
+ },
+ {
+  "id": "retry-succeeded",
+  "label": "Declined, retry succeeded",
+  "attempts": [
+   {
+    "id": "p1",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "chk",
+    "amount": 125,
+    "memo": "",
+    "status": "declined",
+    "scenario": "decline_funds",
+    "ageMinutes": 5,
+    "checks": 0,
+    "decline": "insufficient_funds"
+   },
+   {
+    "id": "p2",
+    "to": "maya",
+    "toName": "Maya Rivera",
+    "from": "sav",
+    "amount": 125,
+    "memo": "",
+    "status": "succeeded",
+    "scenario": "approve",
+    "ageMinutes": 1,
+    "checks": 0,
+    "retryOf": "p1"
+   }
+  ],
+  "focus": "p1",
+  "expect": {
+   "kind": "done",
+   "title": "Sent on a later attempt",
+   "primary": "",
+   "canRetry": false,
+   "money": "not_moved"
+  }
+ }
+]

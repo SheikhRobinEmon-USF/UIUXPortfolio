@@ -32,3 +32,19 @@ The prototype's accessibility findings (icon-only demo-bar controls on phones la
 ## Accessible checkout recovery · December 6, 2026
 
 ATELIER's web checkout moves focus to a linked summary after an invalid submission. The links focus the corresponding fields, which expose their own error descriptions. Correcting an error preserves the other entered details and the cart. The browser journey exercises keyboard recovery from contact and payment errors, checks the summary at 390 px, and runs axe on the invalid contact fields and summary. Orders and payments in the check are simulated.
+
+## MONETA payment failure recovery · January 1, 2027
+
+- `npm run test:static` runs `tests/payments.unit.mts`, 21 Node tests of the recovery rules:
+  - all 15 payment-state fixtures
+  - the duplicate guard (blocking and non-blocking states, other recipients unaffected)
+  - status checks for each simulated bank response
+  - verification and cancellation limits, including an expired verification
+  - first responses and the two KPIs
+- `tests/payments.spec.ts`, 21 Playwright tests:
+  - Each of the 15 fixtures, loaded into the web prototype, shows the expected heading, primary action, money status and retry guard, with no axe violations on the recovery screen or payment list.
+  - Five end-to-end flows. Unknown outcome: hold, blocked duplicate, then confirmation. Unknown then failed: hold released, one linked retry. Declined for funds: sent from savings. Verification and cancellation. The mobile duplicate guard.
+  - The MONETA case study shows the seven-state table, says it hasn't been tested with users, and links the fixtures. No other case study shows the section.
+- Full Playwright suite: 45 tests passing. The two earlier MONETA send tests now assert the new "Payment sent" outcome screen.
+
+Payments are simulated, and the recovery design hasn't been tested with users.

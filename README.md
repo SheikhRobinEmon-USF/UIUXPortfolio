@@ -14,7 +14,7 @@ Seven self-initiated product design concepts. Each has a case study and two work
 | COMMON | [Creative community](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/social/) | Does tagged critique lead to more specific feedback than likes? | Onboarding, feed, critique posts, polls, composer, circles and events, messages |
 | FRAME | [Film streaming](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/streaming/) | Do previews on hover shorten the time to start watching? | Profiles, previews, title pages, player with captions and resume, downloads |
 | VITAL | [Wellness tracking](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/health/) | Does neutral, goal-based feedback make daily logging easier to keep up? | Summary, live workout, sleep, food and water, breathing, habits, trends, journal |
-| MONETA | [Personal finance](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/finance/) | Does linking transactions to budgets make overspending visible earlier? | Net worth, transactions, budgets, subscriptions, goals, cards, transfers |
+| MONETA | [Personal finance](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/finance/) | Does linking transactions to budgets make overspending visible earlier? | Net worth, transactions, budgets, subscriptions, goals, cards, transfers, payment failure recovery |
 | CRAVE | [Food delivery](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/food/) | Does showing the full cost in the cart help people stay on budget? | Menus, required options, cart and fees, checkout, tracking, rating |
 | ROAM | [Holiday rentals](https://sheikhrobinemon-usf.github.io/UIUXPortfolio/work/stays/) | Do total prices on map pins reduce surprises at booking? | Date search, linked map and list, filters, listing, booking, trips, wishlists |
 
@@ -53,6 +53,7 @@ Push to `main`; GitHub Pages deploys from `main` / `(root)`.
 - [Research notes](docs/RESEARCH.md): published usability research behind each project
 - [Design systems](docs/DESIGN_SYSTEM.md): palette, type and motion per product
 - [Validation](docs/VALIDATION.md): automated checks and results
+- [MONETA payment recovery](docs/MONETA_PAYMENT_RECOVERY.md): states, rules and tests for failed and unconfirmed payments
 - [Image credits](docs/IMAGE_CREDITS.md): photo sources and licence
 - [CRAVE study script](docs/studies/crave-fee-disclosure.md) and [paid research options](docs/CONSULTANCY.md)
 

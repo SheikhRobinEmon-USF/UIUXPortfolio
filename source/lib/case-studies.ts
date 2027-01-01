@@ -15,8 +15,22 @@ export type Experiment = {
   script: string;
 };
 
+/** A focused feature write-up inside a case study (MONETA payment recovery). */
+export type Feature = {
+  eyebrow: string;
+  question: string;
+  problem: string;
+  states: { state: string; sees: string; action: string; retry: string }[];
+  rules: string[];
+  kpis: string[];
+  evidence: { text: string; href: string }[];
+  tryIt: string;
+  limits: string;
+};
+
 type CaseStudy = {
   experiment?: Experiment;
+  feature?: Feature;
   concept: string;
   opportunity: string;
   pattern: string;
@@ -126,7 +140,39 @@ export const caseStudies: Record<string, CaseStudy> = {
     result:
       "Users can scrub net worth, recategorise, split and annotate transactions, adjust budgets against a pace marker, cancel and resume subscriptions, create and fund goals, freeze cards and change limits, and send money with validation, review and a simulated Face ID step.",
     reflection:
-      "Test whether pace markers are understood without explanation, how people react to the ‘unused subscription’ nudges, and what level of friction feels right before money moves.",
+      "Test whether pace markers are understood without explanation, how people react to the ‘unused subscription’ nudges, what level of friction feels right before money moves, and whether people trust a ‘status pending’ screen enough not to pay twice.",
+    feature: {
+      eyebrow: "Feature · Payment failure recovery",
+      question: "When a payment fails, or nobody knows yet whether it went through, what should the person do next?",
+      problem:
+        "A generic “Something went wrong, try again” is risky for money. If the bank simply hasn't answered, a retry can send the money twice. MONETA separates the three ways a payment can go wrong and gives each its own next step.",
+      states: [
+        { state: "Approved", sees: "Payment sent", action: "None", retry: "Not needed" },
+        { state: "Declined: not enough money", sees: "Payment declined, no money moved", action: "Pay from another account or change the amount", retry: "Yes, linked to the declined attempt" },
+        { state: "Declined: over daily limit", sees: "Over your daily limit", action: "Change the amount", retry: "Yes" },
+        { state: "Declined: recipient's bank", sees: "Recipient's bank rejected it", action: "Check the recipient's details", retry: "No, it would fail again" },
+        { state: "Verification required", sees: "Verify this payment, nothing sent yet", action: "Verify with Face ID or cancel", retry: "Blocked until verified, cancelled or expired (15 min)" },
+        { state: "Outcome unknown", sees: "Payment status pending, money on hold", action: "Check payment status; contact support after 3 checks", retry: "Blocked until the bank confirms" },
+        { state: "Unknown, then failed", sees: "Payment didn't go through, hold released", action: "Try again", retry: "Yes" },
+      ],
+      rules: [
+        "Money leaves the account only when the bank approves. An unknown outcome places a visible hold instead.",
+        "While a payment to someone is unknown or waiting for verification, a new payment to that person is refused before review, with a link to check the first one.",
+        "Every retry is stored as a new attempt linked to the one that failed, so the history shows exactly what happened.",
+      ],
+      kpis: [
+        "Recovery rate: share of payments that hit a problem and later succeeded",
+        "Duplicate attempts blocked: new payments refused because an earlier one was unresolved",
+      ],
+      evidence: [
+        { text: "Recovery rules (pure TypeScript)", href: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio/blob/main/source/components/apps/moneta/payments.ts" },
+        { text: "15 payment-state fixtures", href: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio/blob/main/source/tests/fixtures/payment-states.json" },
+        { text: "Browser tests for each state and the recovery flows", href: "https://github.com/SheikhRobinEmon-USF/UIUXPortfolio/blob/main/source/tests/payments.spec.ts" },
+      ],
+      tryIt: "Send money to anyone, then choose a bank response under “Prototype control” on the review step.",
+      limits:
+        "The bank is simulated and the states follow common card and bank payment lifecycles. The two KPIs are defined and counted in the prototype, but no one has used it yet, so there are no results to report.",
+    },
   },
   food: {
     concept:

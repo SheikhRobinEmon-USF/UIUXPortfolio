@@ -6,7 +6,7 @@
     "build": "next build",
     "preview": "node tests/server.mjs",
     "test": "playwright test",
-    "test:static": "node --test tests/static.test.mjs",
+    "test:static": "node --test tests/static.test.mjs tests/payments.unit.mts",
     "audit": "node scripts/audit.mjs",
     "capture:motion": "node scripts/capture-motion.mjs",
     "capture:screens": "node scripts/capture-screens.mjs",
