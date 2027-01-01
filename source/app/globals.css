@@ -1386,7 +1386,8 @@ html.case-leaving .case {
 
 
 /* ---------- Experiment (A/B comparison) ---------- */
-.c-experiment {
+.c-experiment,
+.c-feature {
   padding: clamp(80px, 10vw, 150px) clamp(18px, 3vw, 44px);
   background: #fff;
 }
@@ -1427,6 +1428,68 @@ html.case-leaving .case {
   justify-self: start;
   font-weight: 600;
   border-bottom: 1px solid currentColor;
+}
+.c-feat-lede {
+  max-width: 760px;
+  margin: 20px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--cdim);
+}
+.c-feat-table {
+  overflow-x: auto;
+  border: 1px solid var(--cline);
+  border-radius: 16px;
+}
+.c-feat-table table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.c-feat-table th,
+.c-feat-table td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--cline);
+}
+.c-feat-table thead th {
+  border-top: 0;
+  background: var(--cbg);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.c-feat-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.c-feature .c-exp-grid ul,
+.c-feat-links {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.c-feature .c-exp-grid ul li + li {
+  margin-top: 8px;
+}
+.c-feature .c-exp-grid p + p {
+  margin-top: 8px;
+}
+.c-feature .c-exp-grid a {
+  font-weight: 600;
+  border-bottom: 1px solid currentColor;
+}
+.c-feat-links {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  list-style: none;
+  padding: 0;
 }
 .c-exp-grid {
   display: grid;

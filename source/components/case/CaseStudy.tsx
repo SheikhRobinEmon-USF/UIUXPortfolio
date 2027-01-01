@@ -7,7 +7,7 @@ import Cursor from "../home/Cursor";
 import { route, projectArtwork, type Project } from "../../lib/projects";
 import type { System } from "../../lib/systems";
 import type { Tour } from "../play/PlayShell";
-import type { Experiment } from "../../lib/case-studies";
+import type { Experiment, Feature } from "../../lib/case-studies";
 import { comparisons, variantUrl } from "../../lib/comparisons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -23,6 +23,7 @@ export type CaseContent = {
   result: string;
   reflection: string;
   experiment?: Experiment;
+  feature?: Feature;
 };
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -245,6 +246,59 @@ function ExperimentPanel({ slug, e }: { slug: string; e: Experiment }) {
           <p className="c-note">Does earlier fee disclosure change budget decisions? Not answered yet. This section will report success counts, timings and friction once the five sessions are complete.</p>
         )}
         <a className="c-source" href={e.script} target="_blank" rel="noreferrer">Study script and log template ↗</a>
+      </div>
+    </section>
+  );
+}
+
+/** Feature write-up (MONETA payment recovery): states, rules, KPIs and evidence. */
+function FeaturePanel({ slug, f }: { slug: string; f: Feature }) {
+  return (
+    <section className="c-feature" aria-labelledby="c-feat-title">
+      <div className="c-exp-head">
+        <span className="eyebrow">{f.eyebrow}</span>
+        <h2 id="c-feat-title" className="c-lines">{f.question}</h2>
+        <p className="c-feat-lede">{f.problem}</p>
+      </div>
+      <div className="c-feat-table" role="region" aria-label="Payment states" tabIndex={0}>
+        <table>
+          <thead>
+            <tr><th scope="col">Bank response</th><th scope="col">What the person sees</th><th scope="col">Next step</th><th scope="col">Can they retry?</th></tr>
+          </thead>
+          <tbody>
+            {f.states.map((r) => (
+              <tr key={r.state}><th scope="row">{r.state}</th><td>{r.sees}</td><td>{r.action}</td><td>{r.retry}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="c-exp-grid">
+        <div>
+          <h3>Rules</h3>
+          <ul>{f.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+        </div>
+        <div>
+          <h3>What we would measure</h3>
+          <ul>{f.kpis.map((k) => <li key={k}>{k}</li>)}</ul>
+        </div>
+        <div>
+          <h3>Try it</h3>
+          <p>{f.tryIt}</p>
+          <p><a href={route(`/play/${slug}/?view=web`)}>Try recovery on the web ↗</a></p>
+          <p><a href={route(`/play/${slug}/?view=mobile`)}>Try recovery on iOS ↗</a></p>
+        </div>
+      </div>
+      <div className="c-exp-study pending">
+        <div className="c-exp-status">
+          <span className="c-exp-dot" aria-hidden="true" />
+          <strong>Status: built and tested in code, not with users</strong>
+          <span>{f.limits}</span>
+        </div>
+        <ul className="c-feat-links">
+          {f.evidence.map((e) => (
+            <li key={e.href}><a className="c-source" href={e.href} target="_blank" rel="noreferrer">{e.text} ↗</a></li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -492,6 +546,7 @@ export default function CaseStudy({
       </section>
 
       {content.experiment && <ExperimentPanel slug={project.slug} e={content.experiment} />}
+      {content.feature && <FeaturePanel slug={project.slug} f={content.feature} />}
 
       <Flows tour={tour} />
 

@@ -8,8 +8,10 @@ import { CountUp, Screen, Sheet, Toggle, useToast, ease, spring, Empty } from ".
 import { useNav, type Nav } from "../../kit/store";
 import { C, TODAY, addDays, cats, contacts, dLabel, usd, useMoneta, type Txn } from "./data";
 import { AmountDisplay, CardFace, CatIcon, ContactAv, FaceId, Keypad, TxnRow, groupByDate } from "./shared";
+import { BankResponse, PaymentList, PaymentOutcome } from "./Recovery";
+import { canSubmit, type Attempt } from "./payments";
 
-function HomeTab({ nav, openTxn }: { nav: Nav; openTxn: (t: Txn) => void }) {
+function HomeTab({ nav, openTxn, openPayment }: { nav: Nav; openTxn: (t: Txn) => void; openPayment: (a: Attempt) => void }) {
   const s = useMoneta();
   const toast = useToast();
   const hist = s.history(30);
@@ -49,6 +51,7 @@ function HomeTab({ nav, openTxn }: { nav: Nav; openTxn: (t: Txn) => void }) {
         ))}
       </div>
       <div className="mnm-insight"><Icon name="sparkle" size={16} /> You're {usd(54, false)} under your dining budget. Move it to the Lisbon goal?<button onClick={() => { s.contribute("g1", 54); toast("$54 moved to Lisbon trip", { icon: "target" }); }}>Move</button></div>
+      <PaymentList open={openPayment} mobile limit={3} />
       <div className="ph-section-title"><h2>Recent</h2><button onClick={() => nav.tab("activity")}>See all</button></div>
       <div className="mnm-list">{s.txns.slice(0, 6).map((t) => <TxnRow key={t.id} t={t} onClick={() => openTxn(t)} hidden={s.hidden} />)}</div>
     </div>
@@ -88,10 +91,23 @@ function PayTab({ nav, internal = false }: { nav: Nav; internal?: boolean }) {
   const [done, setDone] = useState(false);
   const [shake, setShake] = useState(false);
   const [memo, setMemo] = useState("");
-  const from = s.accounts.find((a) => a.id === "chk")!;
+  const [payId, setPayId] = useState("");
+  const [retryId, setRetryId] = useState("");
+  const [fromId, setFromId] = useState("chk");
+  const [blockMsg, setBlockMsg] = useState("");
+  const from = s.accounts.find((a) => a.id === fromId)!;
   const n = Number(amount) || 0;
   const recips = internal ? s.accounts.filter((a) => a.id !== "chk" && a.kind !== "Credit").map((a) => ({ id: a.id, name: a.name })) : contacts.map((c) => ({ id: c.id, name: c.name }));
   function next() {
+    if (!internal && to) {
+      const check = canSubmit(s.payments, to);
+      if ("blocking" in check) {
+        s.recordBlocked();
+        setBlockMsg(check.reason);
+        setPayId(check.blocking.id);
+        return;
+      }
+    }
     if (!n || n > from.balance) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
@@ -100,6 +116,20 @@ function PayTab({ nav, internal = false }: { nav: Nav; internal?: boolean }) {
     }
     setSheet(true);
   }
+  const finish = () => { setPayId(""); setBlockMsg(""); setRetryId(""); setFromId("chk"); setAmount(""); setTo(null); setMemo(""); nav.tab("home"); };
+  if (payId)
+    return (
+      <div className="mnm-outcome ph-pad-top">
+        {blockMsg && <p className="mn-pr-note" role="alert">{blockMsg}</p>}
+        <PaymentOutcome
+          key={payId}
+          id={payId}
+          mobile
+          onDone={finish}
+          onEdit={(a) => { setPayId(""); setBlockMsg(""); setTo(a.to); setFromId(a.from); setAmount(String(a.amount)); setMemo(a.memo); setRetryId(a.id); }}
+        />
+      </div>
+    );
   if (done)
     return (
       <div className="mnm-done ph-pad-top">
@@ -122,11 +152,12 @@ function PayTab({ nav, internal = false }: { nav: Nav; internal?: boolean }) {
           <button key={r.id} aria-pressed={to === r.id} onClick={() => setTo(r.id)}>
             {internal ? <span className="mn-acct-dot big" style={{ background: s.accounts.find((a) => a.id === r.id)?.color }} /> : <ContactAv id={r.id} size={52} />}
             <small>{r.name.split(" ")[0]}</small>
+            {!internal && "blocking" in canSubmit(s.payments, r.id) && <i className="mnm-pending-dot" aria-label="Payment pending" />}
           </button>
         ))}
       </div>
       <AmountDisplay value={amount} shake={shake} />
-      <p className="mnm-from">From Everyday ·· {from.mask} · {s.hidden ? "•••" : usd(from.balance)}</p>
+      <p className="mnm-from">From {from.name} ·· {from.mask} · {s.hidden ? "•••" : usd(from.balance)}</p>
       <Keypad value={amount} onChange={setAmount} />
       <div className="mnm-pay-cta">
         <button className="mnm-btn" disabled={!to || !n} onClick={next}>{!to ? `Choose ${internal ? "an account" : "someone"}` : `Review ${n ? usd(n) : ""}`}</button>
@@ -138,11 +169,20 @@ function PayTab({ nav, internal = false }: { nav: Nav; internal?: boolean }) {
           <p>to {recips.find((r) => r.id === to)?.name}</p>
           {!internal && <input className="mnm-memo-in" value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Add a note (optional)" aria-label="Note" maxLength={40} />}
           <dl>
-            <div><dt>From</dt><dd>Everyday ·· {from.mask}</dd></div>
+            <div><dt>From</dt><dd>{from.name} ·· {from.mask}</dd></div>
             <div><dt>Fee</dt><dd>Free</dd></div>
             <div><dt>Arrives</dt><dd>{internal ? "Instantly" : "In minutes"}</dd></div>
           </dl>
-          <AnimatePresence>{confirm && <FaceId onDone={() => { if (internal) s.move("chk", to!, n); else s.send(to!, n, "chk", memo); setConfirm(false); setSheet(false); setDone(true); }} />}</AnimatePresence>
+          {!internal && !confirm && <BankResponse mobile />}
+          <AnimatePresence>{confirm && <FaceId onDone={() => {
+            setConfirm(false);
+            setSheet(false);
+            if (internal) { s.move("chk", to!, n); setDone(true); return; }
+            const res = s.pay({ to: to!, amount: n, from: fromId, memo, retryOf: retryId || undefined });
+            if ("blocked" in res) { setBlockMsg(res.reason); setPayId(res.blocked.id); return; }
+            setRetryId("");
+            setPayId(res.attempt.id);
+          }} />}</AnimatePresence>
           {!confirm && <button className="mnm-btn block" onClick={() => setConfirm(true)}><Icon name="scan" size={18} /> Confirm with Face ID</button>}
         </div>
       </Sheet>
@@ -264,6 +304,7 @@ export default function MonetaMobile() {
   const toast = useToast();
   const nav = useNav({ name: "home" });
   const [txn, setTxn] = useState<Txn | null>(null);
+  const [payment, setPayment] = useState<Attempt | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
@@ -274,7 +315,7 @@ export default function MonetaMobile() {
     <div className="moneta ph-app mnm" style={{ "--status-ink": "#fff" } as React.CSSProperties}>
       <div className="ph-scroll" ref={scroller}>
         <Screen key={nav.screen + JSON.stringify(nav.params) + nav.depth} id={nav.screen} dir={nav.dir}>
-          {nav.screen === "home" && <HomeTab nav={nav} openTxn={setTxn} />}
+          {nav.screen === "home" && <HomeTab nav={nav} openTxn={setTxn} openPayment={setPayment} />}
           {nav.screen === "activity" && <ActivityTab openTxn={setTxn} />}
           {nav.screen === "pay" && <PayTab nav={nav} />}
           {nav.screen === "transfer" && <PayTab nav={nav} internal />}
@@ -292,6 +333,9 @@ export default function MonetaMobile() {
           ))}
         </nav>
       )}
+      <Sheet open={!!payment} onClose={() => setPayment(null)} title="Payment">
+        {payment && <PaymentOutcome key={payment.id} id={payment.id} mobile onDone={() => setPayment(null)} onEdit={() => { setPayment(null); nav.tab("pay"); }} />}
+      </Sheet>
       <Sheet open={!!live} onClose={() => setTxn(null)} title="Transaction">
         {live && (
           <div className="mnm-txd">

@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Icon } from "../../kit/icons";
 import { Donut, LineChart, Progress, Spark } from "../../kit/charts";
 import { CountUp, Drawer, Modal, Segmented, Toggle, useToast, ease, spring, Empty, Reveal } from "../../kit/ui";
 import { C, TODAY, addDays, cats, contacts, dLabel, usd, useMoneta, type Sub, type Txn } from "./data";
 import { AmountDisplay, CardFace, CatIcon, ContactAv, FaceId, TxnRow, groupByDate } from "./shared";
+import { BankResponse, PaymentList, PaymentOutcome } from "./Recovery";
+import { canSubmit, type Attempt } from "./payments";
 
 type Page = "overview" | "accounts" | "transactions" | "budgets" | "subscriptions" | "goals" | "cards";
 
@@ -14,7 +16,7 @@ function Money({ v, hidden, cents = true }: { v: number; hidden: boolean; cents?
   return hidden ? <span className="mn-hidden">••••••</span> : <CountUp value={v} format={(n) => usd(n, cents)} />;
 }
 
-function Overview({ go, openTxn, send }: { go: (p: Page) => void; openTxn: (t: Txn) => void; send: () => void }) {
+function Overview({ go, openTxn, send, openPayment }: { go: (p: Page) => void; openTxn: (t: Txn) => void; send: () => void; openPayment: (a: Attempt) => void }) {
   const s = useMoneta();
   const [range, setRange] = useState<"30" | "60">("30");
   const [at, setAt] = useState<number | null>(null);
@@ -42,6 +44,7 @@ function Overview({ go, openTxn, send }: { go: (p: Page) => void; openTxn: (t: T
         </div>
         <LineChart data={hist} labels={labels} color="#3a5ef0" height={200} onScrub={setAt} label="Net worth over time" format={(n) => usd(n, false)} />
       </section>
+      <PaymentList open={openPayment} />
       <section className="mn-card">
         <header className="mn-head"><h2>Accounts</h2><button className="mn-link" onClick={() => go("accounts")}>All →</button></header>
         {s.accounts.map((a, i) => (
@@ -455,7 +458,7 @@ function Cards() {
   );
 }
 
-function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => void; internal?: boolean }) {
+function SendFlow({ open, onClose, internal, focus }: { open: boolean; onClose: () => void; internal?: boolean; focus?: string }) {
   const s = useMoneta();
   const toast = useToast();
   const [step, setStep] = useState(0);
@@ -466,6 +469,8 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
   const [err, setErr] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [txId, setTxId] = useState("");
+  const [attemptId, setAttemptId] = useState(focus || "");
+  const [blocked, setBlocked] = useState<Attempt | null>(null);
   const reset = () => {
     setStep(0);
     setTo(null);
@@ -473,6 +478,39 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
     setMemo("");
     setErr("");
     setConfirming(false);
+    setAttemptId("");
+    setBlocked(null);
+  };
+  useEffect(() => {
+    if (open && focus) {
+      setAttemptId(focus);
+      setStep(3);
+    }
+  }, [open, focus]);
+  /** Back to the amount step to change a declined payment, keeping the link to it. */
+  const edit = (a: Attempt) => {
+    setTo(a.to);
+    setFrom(a.from);
+    setAmount(String(a.amount));
+    setMemo(a.memo);
+    setRetryId(a.id);
+    setAttemptId("");
+    setStep(1);
+  };
+  const [retryId, setRetryId] = useState("");
+  const pick = (id: string) => {
+    setTo(id);
+    setErr("");
+    setBlocked(null);
+    if (!internal) {
+      const check = canSubmit(s.payments, id);
+      if ("blocking" in check) {
+        setBlocked(check.blocking);
+        setErr(check.reason);
+        s.recordBlocked();
+      }
+    }
+    setStep(1);
   };
   const close = () => {
     onClose();
@@ -493,9 +531,10 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
                 <h2>{internal ? "Move money to" : "Who are you paying?"}</h2>
                 <div className="mn-recips">
                   {recipients.map((r) => (
-                    <button key={r.id} onClick={() => { setTo(r.id); setStep(1); }}>
+                    <button key={r.id} onClick={() => pick(r.id)}>
                       {internal ? <span className="mn-acct-dot big" style={{ background: s.accounts.find((a) => a.id === r.id)?.color }} /> : <ContactAv id={r.id} />}
                       <span className="grow"><strong>{r.name}</strong><small>{r.sub}</small></span>
+                      {!internal && "blocking" in canSubmit(s.payments, r.id) && <span className="mn-paychip unknown">Payment pending</span>}
                       <Icon name="next" size={18} />
                     </button>
                   ))}
@@ -513,9 +552,10 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
                 </label>
                 {!internal && <label className="mn-field"><span>What's it for?</span><input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Dinner, rent, tickets…" maxLength={40} /></label>}
                 {err && <p className="mn-err" role="alert">{err}</p>}
+                {blocked && <button className="mn-btn ghost sm" onClick={() => { setAttemptId(blocked.id); setStep(3); }}>Check payment status</button>}
                 <div className="mn-modal-foot">
-                  <button className="mn-link" onClick={() => setStep(0)}>← Back</button>
-                  <button className="mn-btn" disabled={!n} onClick={() => { if (n > acct.balance) return setErr(`That's more than ${usd(acct.balance)} available in ${acct.name}.`); if (n < 1) return setErr("Minimum is $1.00"); setStep(2); }}>Review</button>
+                  <button className="mn-link" onClick={() => { setStep(0); setBlocked(null); setErr(""); }}>← Back</button>
+                  <button className="mn-btn" disabled={!n || !!blocked} onClick={() => { if (n > acct.balance) return setErr(`That's more than ${usd(acct.balance)} available in ${acct.name}.`); if (n < 1) return setErr("Minimum is $1.00"); setStep(2); }}>Review</button>
                 </div>
               </>
             )}
@@ -530,7 +570,17 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
                   <div><dt>Arrives</dt><dd>{internal ? "Instantly" : "Within minutes · no fee"}</dd></div>
                   <div><dt>Balance after</dt><dd>{usd(acct.balance - n)}</dd></div>
                 </dl>
-                <AnimatePresence>{confirming && <FaceId onDone={() => { if (internal) s.move(from, to!, n); else setTxId(s.send(to!, n, from, memo).id); setStep(3); }} />}</AnimatePresence>
+                {!internal && !confirming && <BankResponse />}
+                {err && <p className="mn-err" role="alert">{err}</p>}
+                <AnimatePresence>{confirming && <FaceId onDone={() => {
+                  if (internal) { s.move(from, to!, n); setStep(3); return; }
+                  const res = s.pay({ to: to!, amount: n, from, memo, retryOf: retryId || undefined });
+                  setConfirming(false);
+                  if ("blocked" in res) { setBlocked(res.blocked); setErr(res.reason); return; }
+                  setRetryId("");
+                  setAttemptId(res.attempt.id);
+                  setStep(3);
+                }} />}</AnimatePresence>
                 {!confirming && (
                   <div className="mn-modal-foot">
                     <button className="mn-link" onClick={() => setStep(1)}>← Edit</button>
@@ -539,7 +589,8 @@ function SendFlow({ open, onClose, internal }: { open: boolean; onClose: () => v
                 )}
               </>
             )}
-            {step === 3 && (
+            {step === 3 && attemptId && <PaymentOutcome id={attemptId} onDone={close} onEdit={edit} />}
+            {step === 3 && !attemptId && (
               <div className="mn-done">
                 <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={spring}><Icon name="check" size={34} stroke={2.4} /></motion.span>
                 <h2>{usd(n)} {internal ? "moved" : "sent"}</h2>
@@ -563,6 +614,7 @@ export default function MonetaWeb() {
   const [page, setPage] = useState<Page>("overview");
   const [txn, setTxn] = useState<Txn | null>(null);
   const [send, setSend] = useState<null | "send" | "move">(null);
+  const [focusPay, setFocusPay] = useState("");
   const nav: [Page, string, string][] = [
     ["overview", "home", "Overview"],
     ["accounts", "wallet", "Accounts"],
@@ -607,7 +659,7 @@ export default function MonetaWeb() {
         </header>
         <AnimatePresence mode="wait">
           <motion.div key={page} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}>
-            {page === "overview" && <Overview go={go} openTxn={setTxn} send={() => setSend("send")} />}
+            {page === "overview" && <Overview go={go} openTxn={setTxn} send={() => setSend("send")} openPayment={(a) => { setFocusPay(a.id); setSend("send"); }} />}
             {page === "accounts" && <Accounts move={() => setSend("move")} />}
             {page === "transactions" && <Transactions openTxn={setTxn} />}
             {page === "budgets" && <Budgets />}
@@ -619,7 +671,7 @@ export default function MonetaWeb() {
         <footer className="mn-footer">MONETA · Concept by Sheikh Robin Emon · Fictional accounts. No money moves.</footer>
       </main>
       <TxnDrawer t={txn} onClose={() => setTxn(null)} />
-      <SendFlow open={send === "send"} onClose={() => setSend(null)} />
+      <SendFlow open={send === "send"} onClose={() => { setSend(null); setFocusPay(""); }} focus={focusPay} />
       <SendFlow open={send === "move"} onClose={() => setSend(null)} internal />
     </div>
   );

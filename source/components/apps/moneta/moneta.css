@@ -1960,3 +1960,238 @@
     overflow-x: clip;
   }
 }
+
+/* Payment outcome and recovery */
+.mn-pr {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 6px 0 2px;
+}
+.mn-pr h2 {
+  margin: 10px 0 0;
+  font-size: 22px;
+}
+.mn-pr-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #fff;
+}
+.mn-pr-icon.ok {
+  background: var(--mint);
+}
+.mn-pr-icon.warn {
+  background: #d9961f;
+}
+.mn-pr-icon.bad {
+  background: var(--alert);
+}
+.mn-pr-icon.info {
+  background: var(--cobalt);
+}
+.mn-pr-amt {
+  margin: 4px 0 0;
+  font: 700 34px/1.1 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: -0.03em;
+}
+.mn-pr-to {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: 13px;
+}
+.mn-pr-msg {
+  max-width: 420px;
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+.mn-pr-money {
+  margin: 8px 0 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--k-soft);
+}
+.mn-pr-money.held {
+  background: rgba(217, 150, 31, 0.16);
+  color: #8a5b06;
+}
+.mnm .mn-pr-money.held {
+  color: #f2c14e;
+}
+.mn-pr-note {
+  max-width: 420px;
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--k-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.mn-pr-actions,
+.mn-pr-pick,
+.mn-pr-guard {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 16px;
+}
+.mn-pr-guard {
+  margin-top: 4px;
+}
+.mn-pr-guard p {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mn-pr.mobile {
+  padding: 8px 4px 20px;
+}
+.mn-pr.mobile .mnm-btn.ghost {
+  margin-top: 0;
+}
+.mnm-outcome {
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-bottom: 30px;
+}
+.mnm-outcome > .mn-pr-note {
+  margin: 14px auto 0;
+  text-align: center;
+  color: #f2c14e;
+}
+.mn-proto {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--k-line);
+  border-radius: 12px;
+  text-align: left;
+}
+.mn-proto span {
+  color: var(--k-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mn-proto select {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--k-line);
+  border-radius: 10px;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.mn-proto.dark {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.mn-paylist .mn-head {
+  margin-bottom: 6px;
+}
+.mn-pay-flag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(217, 150, 31, 0.16);
+  color: #8a5b06;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mnm .mn-pay-flag {
+  color: #f2c14e;
+}
+.mn-payrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--k-line);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.mn-payrow .grow {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.mn-payrow small {
+  color: var(--k-muted);
+  font-size: 12px;
+}
+.mn-payrow b {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 14px;
+}
+.mn-paychip {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--k-soft);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mn-paychip.succeeded {
+  background: rgba(43, 196, 138, 0.15);
+  color: #0b5e40;
+}
+.mn-paychip.declined {
+  background: rgba(229, 72, 77, 0.12);
+  color: #c2272d;
+}
+.mn-paychip.unknown,
+.mn-paychip.requires_action {
+  background: rgba(217, 150, 31, 0.16);
+  color: #8a5b06;
+}
+.mnm .mn-paychip.succeeded {
+  color: #6ee7b7;
+}
+.mnm .mn-paychip.declined {
+  color: #ff9a9d;
+}
+.mnm .mn-paychip.unknown,
+.mnm .mn-paychip.requires_action {
+  color: #f2c14e;
+}
+.mn-paylist.dark {
+  margin: 18px 18px 0;
+  padding: 14px 16px 6px;
+  border-radius: 18px;
+  background: var(--k-surface);
+}
+.mn-paylist.dark .mn-head h2 {
+  font-size: 17px;
+}
+.mnm-pending-dot {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0b1430;
+  border-radius: 50%;
+  background: #f2c14e;
+}
+.mnm-recips button {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-pr-icon {
+    transition: none;
+  }
+}
