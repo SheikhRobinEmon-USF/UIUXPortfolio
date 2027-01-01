@@ -157,7 +157,7 @@ export function TrackMap({ stage, className = "", compact = false }: { stage: nu
   }, []);
   return (
     <div className={`cr-map ${className}`}>
-      <svg viewBox={compact ? "48 50 324 300" : "0 0 420 380"} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Courier map — ${stages[stage].name}`}>
+      <svg viewBox={compact ? "48 50 324 300" : "0 0 420 380"} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Courier map: ${stages[stage].name}`}>
         <rect width="420" height="380" fill="var(--map-bg, #f1ebe0)" />
         {blocks.map(([x, y, w, h], i) => (
           <rect key={i} x={x} y={y} width={w} height={h} rx="6" fill={i % 7 === 3 ? "var(--map-park, #cfe3b7)" : "var(--map-block, #e6ddcd)"} />

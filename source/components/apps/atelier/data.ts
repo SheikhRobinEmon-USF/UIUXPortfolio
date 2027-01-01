@@ -52,7 +52,7 @@ export const products: Product[] = [
     was: 2160,
     material: "Bouclé · brushed steel",
     maker: "Studio Oiva × Lumen",
-    blurb: "The Forma chair paired with our brushed-steel arc lamp — a reading corner in one order.",
+    blurb: "The Forma chair with the brushed-steel Arc floor lamp, bought together.",
     details: ["Forma chair in Oat", "Arc lamp, 2700K dimmable bulb", "White-glove delivery included"],
     dims: "Lamp reach 140 cm · H 190 cm",
     colors: [{ name: "Oat / Steel", swatch: "#d9c9ae", img: img("arc-lamp.webp") }],
@@ -157,7 +157,7 @@ export const products: Product[] = [
     price: 620,
     material: "Solid walnut",
     maker: "Holz & Hand, Vienna",
-    blurb: "Fluted walnut columns under a thick round top — architecture at coffee-table scale.",
+    blurb: "Solid walnut with a fluted base and a 4 cm round top.",
     details: ["Solid walnut, no veneers", "Felt-lined feet", "Ships assembled"],
     dims: "Ø 70 × H 42 cm",
     sizes: [
@@ -178,7 +178,7 @@ export const stories = [
 
 export const reviewsFor = (p: Product) => [
   { name: "Maya R.", rating: 5, date: "Oct 30", title: "Even better in person", text: `The ${p.material.toLowerCase()} feels substantial. Delivery was booked to the hour and the packaging was plastic-free.`, verified: true },
-  { name: "Daniel K.", rating: 4, date: "Oct 12", title: "Beautiful, check the size", text: "Love it, but measure your space — it's a touch larger than I imagined. Customer care helped me swap sizes quickly.", verified: true },
+  { name: "Daniel K.", rating: 4, date: "Oct 12", title: "Beautiful, check the size", text: "Love it, but measure your space first. It's a little larger than I imagined. Customer care helped me swap sizes quickly.", verified: true },
   { name: "Priya S.", rating: 5, date: "Sep 28", title: "A forever piece", text: "You can tell it was made by people who care. It's become the centre of the room.", verified: false },
 ];
 

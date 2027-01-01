@@ -24,9 +24,9 @@ const faces = [
   .join("");
 
 export const metadata: Metadata = {
-  title: "Sheikh Robin Emon — Product Designer",
+  title: "Sheikh Robin Emon · Product designer",
   description:
-    "Seven product design case studies — each with a complete, interactive web and mobile prototype.",
+    "Seven product design case studies, each with a working web and iOS prototype.",
 };
 export const viewport: Viewport = {
   themeColor: "#0e0e0f",

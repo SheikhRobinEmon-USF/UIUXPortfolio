@@ -3,18 +3,16 @@ export const projects = [
     slug: "ecommerce",
     label: "E-COMMERCE",
     name: "ATELIER",
-    line: "Objects for a quieter life.",
-    tag: "Editorial commerce",
+    line: "Furniture shop where every option shows its price.",
+    tag: "Furniture e-commerce",
     color: "#d7c5a9",
     ink: "#302b23",
     problem:
-      "Finding something beautiful often takes too many steps and comparisons.",
+      "Shoppers often find out what a size or finish costs, and when it ships, only at checkout.",
     audience:
-      "Intentional shoppers seeking everyday objects with lasting value.",
+      "People furnishing a home who compare materials, sizes and delivery dates.",
     hypothesis:
-      "Material-led photography and persistent cart context may reduce decision friction.",
-    persona:
-      "Maya, 29, wants to compare materials and sizes without losing her place.",
+      "Showing the price and delivery date of each option on the product page will reduce changes and drop-off at checkout.",
     flow: [
       "Discover",
       "Filter & search",
@@ -24,7 +22,7 @@ export const projects = [
       "Confirmation",
     ],
     signature:
-      "A product image flies into the bag; on mobile, swipe-to-pay guards the purchase.",
+      "Each option shows its price change inline; on mobile, payment needs a deliberate swipe.",
     tradeoff:
       "Editorial pacing trades some density for clarity; quick view keeps fast shoppers fast.",
   },
@@ -32,17 +30,15 @@ export const projects = [
     slug: "social",
     label: "SOCIAL",
     name: "COMMON",
-    line: "Find your kind of people.",
-    tag: "Creative communities",
+    line: "Small creative circles with structured critique.",
+    tag: "Creative community",
     color: "#e5ed82",
     ink: "#182b26",
     problem:
-      "High-volume feeds can make meaningful participation feel like work.",
-    audience: "Creatives looking for small, supportive communities.",
+      "In large feeds, new members rarely get useful feedback on their work.",
+    audience: "Illustrators, photographers and designers sharing work in progress.",
     hypothesis:
-      "Topic-first discovery and a low-pressure composer may encourage thoughtful contributions.",
-    persona:
-      "Alex, 24, wants feedback on a new illustration and a community that shares their interests.",
+      "Joining topic circles first and tagging critique by area will lead to more specific comments than likes.",
     flow: [
       "Browse feed",
       "Explore community",
@@ -52,7 +48,7 @@ export const projects = [
       "Save",
     ],
     signature:
-      "Critique posts collect feedback tagged by what it addresses — colour, composition, type.",
+      "Critique posts collect comments tagged by what they address: colour, composition or type.",
     tradeoff:
       "Circles before follower counts trades reach for relevance, especially for new members.",
   },
@@ -60,16 +56,15 @@ export const projects = [
     slug: "streaming",
     label: "STREAMING",
     name: "FRAME",
-    line: "Stories worth staying in for.",
-    tag: "Cinematic discovery",
+    line: "Film streaming with previews and reliable resume.",
+    tag: "Film streaming",
     color: "#9a9dc7",
     ink: "#171923",
     problem:
-      "Choosing what to watch can become more time-consuming than watching.",
-    audience: "Viewers looking for a clear editorial recommendation.",
+      "Choosing a title takes too long, and resuming on another device is unreliable.",
+    audience: "Viewers with one free evening who want a short list to pick from.",
     hypothesis:
-      "A cinematic featured title paired with concise metadata may aid faster selection.",
-    persona: "Sam, 31, has one free evening and wants a documentary.",
+      "A preview with runtime, rating and a one-line synopsis on hover will shorten the time to start watching.",
     flow: [
       "Browse shelves",
       "Select genre",
@@ -79,7 +74,7 @@ export const projects = [
       "Save",
     ],
     signature:
-      "Hover cards grow into previews; the player resumes exactly where you left off.",
+      "Hover cards expand into previews, and the player resumes at the saved position.",
     tradeoff:
       "Previews only on intent keep the interface calm and save bandwidth.",
   },
@@ -87,16 +82,14 @@ export const projects = [
     slug: "health",
     label: "HEALTH",
     name: "VITAL",
-    line: "Small steps. Better days.",
-    tag: "Personal wellness",
+    line: "Activity, sleep and habit tracking.",
+    tag: "Wellness tracking",
     color: "#afceb3",
     ink: "#173d35",
-    problem: "Wellness data can feel overwhelming and judgmental.",
-    audience: "People building sustainable daily routines.",
+    problem: "Health dashboards show many numbers and can read as criticism on a bad day.",
+    audience: "People building basic routines around movement, sleep and water.",
     hypothesis:
-      "A daily timeline and nonjudgmental progress indicators may make logging feel approachable.",
-    persona:
-      "Jordan, 34, wants to build small habits around sleep and activity.",
+      "Leading with progress toward the person's own goals, in neutral language, will make daily logging more likely.",
     flow: [
       "Review today",
       "Log activity",
@@ -106,7 +99,7 @@ export const projects = [
       "Reflect",
     ],
     signature:
-      "A live workout with simulated heart rate closes the rings in real time.",
+      "A live workout with simulated heart rate updates the rings as it runs.",
     tradeoff:
       "Plain-language insights favour encouragement over clinical precision.",
   },
@@ -114,16 +107,15 @@ export const projects = [
     slug: "finance",
     label: "FINANCE",
     name: "MONETA",
-    line: "Make room for what matters.",
+    line: "Accounts, budgets and transfers in one place.",
     tag: "Personal finance",
     color: "#bdc8ed",
     ink: "#172947",
     problem:
-      "Transaction lists rarely provide a clear connection to spending goals.",
-    audience: "People who want to understand and plan their spending.",
+      "Transaction lists rarely show which budget or goal a purchase affects.",
+    audience: "People managing a few accounts who want to plan monthly spending.",
     hypothesis:
-      "Linked summaries and budget editing can make the impact of spending choices more legible.",
-    persona: "Taylor, 27, wants to see where money goes and save for a trip.",
+      "Linking each transaction to its budget, with a pace marker, will make overspending visible earlier in the month.",
     flow: [
       "Review overview",
       "Filter transactions",
@@ -133,7 +125,7 @@ export const projects = [
       "Review",
     ],
     signature:
-      "A scrub-able net-worth chart, and transfers confirmed with a biometric step.",
+      "A net-worth chart you can scrub, and transfers that end with a review and biometric step.",
     tradeoff:
       "A deliberate review step adds friction exactly where mistakes are costly.",
   },
@@ -141,17 +133,15 @@ export const projects = [
     slug: "food",
     label: "FOOD",
     name: "CRAVE",
-    line: "Good food, closer.",
-    tag: "Local food delivery",
+    line: "Local food delivery with fees shown up front.",
+    tag: "Food delivery",
     color: "#f3a45d",
     ink: "#4a2319",
     problem:
-      "Unclear customization and delivery estimates create uncertainty at checkout.",
-    audience: "Busy diners seeking a quick, transparent order.",
+      "Missed dish options, late-appearing fees and vague status updates cause uncertainty.",
+    audience: "People ordering dinner on a phone after work.",
     hypothesis:
-      "Visible meal extras, totals and status milestones may increase confidence.",
-    persona:
-      "Riley, 26, wants dinner delivered after work with specific toppings.",
+      "Validating options in the dish sheet and showing the full cost in the cart will reduce surprises at checkout.",
     flow: [
       "Discover restaurants",
       "Select cuisine",
@@ -161,24 +151,23 @@ export const projects = [
       "Track",
     ],
     signature:
-      "Required choices validate in the dish sheet; a courier glides along the live route.",
+      "Required options are validated in the dish sheet before anything is added to the cart.",
     tradeoff:
-      "A staged timeline plus an illustrative map is more honest than fake GPS precision.",
+      "The map is illustrative; the staged timeline carries the real status information.",
   },
   {
     slug: "stays",
     label: "STAYS",
     name: "ROAM",
-    line: "Somewhere feels like you.",
-    tag: "Slow travel & stays",
+    line: "Holiday rentals priced as totals, not nightly rates.",
+    tag: "Holiday rentals",
     color: "#e0c4ac",
     ink: "#352d23",
     problem:
-      "Travelers need to compare location, availability and prices without losing context.",
-    audience: "Independent travelers looking for distinctive stays.",
+      "Travellers compare location, availability and price across tabs and lose track of the total.",
+    audience: "Couples and small groups booking short stays.",
     hypothesis:
-      "Linked map and list views plus transparent nightly pricing may support confident booking.",
-    persona: "Casey, 32, wants a peaceful weekend for two with a clear budget.",
+      "Showing the total for the selected dates on map pins and cards will reduce price surprises at booking.",
     flow: [
       "Search destination",
       "Choose dates",
@@ -188,7 +177,7 @@ export const projects = [
       "Reserve",
     ],
     signature:
-      "Total-price pins on a linked map, and a calendar that won't let you cross a booked night.",
+      "Map pins show the total for the chosen dates, and the calendar won't let a range cross a booked night.",
     tradeoff:
       "An illustrative map keeps the demo deterministic without pretending to live geography.",
   },

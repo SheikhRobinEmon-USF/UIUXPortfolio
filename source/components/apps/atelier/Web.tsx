@@ -278,7 +278,7 @@ function Bag({ open, onClose, go }: { open: boolean; onClose: () => void; go: (p
   return (
     <Drawer open={open} onClose={onClose} title={<>Your bag <span className="at-muted">({s.count})</span></>} className="at-drawer" width={460}>
       {!s.bag.length ? (
-        <Empty icon="bag" title="Your bag is empty" text="Pieces you add will wait here — we'll keep them for 30 days." action={<button className="at-btn" onClick={() => { onClose(); go({ name: "shop" }); }}>Explore the collection</button>} />
+        <Empty icon="bag" title="Your bag is empty" text="Items you add are saved here for 30 days." action={<button className="at-btn" onClick={() => { onClose(); go({ name: "shop" }); }}>Explore the collection</button>} />
       ) : (
         <>
           <div className="at-free">
@@ -328,7 +328,7 @@ function Bag({ open, onClose, go }: { open: boolean; onClose: () => void; go: (p
               if (PROMOS[c]) {
                 s.setPromo(c);
                 setErr("");
-                toast(`${c} applied — ${PROMOS[c] * 100}% off`, { icon: "tag" });
+                toast(`${c} applied: ${PROMOS[c] * 100}% off`, { icon: "tag" });
               } else setErr("That code isn't valid. Try ATELIER10.");
             }}
           >
@@ -754,7 +754,7 @@ function ProductPage({ id, go, quick }: { id: string; go: (p: Page) => void; qui
             <motion.button className={`at-btn block at-add ${state}`} onClick={addToBag} disabled={state !== "idle"} whileTap={{ scale: 0.97 }}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={state} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.25 }}>
-                  {state === "idle" && <>Add to bag — {money(price * qty)}</>}
+                  {state === "idle" && <>Add to bag · {money(price * qty)}</>}
                   {state === "adding" && <span className="at-dots"><i /><i /><i /></span>}
                   {state === "added" && <><Icon name="check" size={18} /> Added to bag</>}
                 </motion.span>
@@ -764,7 +764,7 @@ function ProductPage({ id, go, quick }: { id: string; go: (p: Page) => void; qui
               <Icon name="heart" fill={saved} />
             </button>
           </div>
-          {p.stock && <p className="at-stock"><span /> Low stock — only {p.stock} left in {color}</p>}
+          {p.stock && <p className="at-stock"><span /> Only {p.stock} left in {color}</p>}
           <div className="at-delivery">
             <Icon name="truck" />
             <div>
@@ -1124,7 +1124,7 @@ function Checkout({ go }: { go: (p: Page) => void }) {
                     onChange: (event) => setCard({ ...card, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) }),
                   })}
                 </div>
-                <p className="at-fine"><Icon name="lock" size={14} /> Demo only — no payment is processed. Use any 16 digits.</p>
+                <p className="at-fine"><Icon name="lock" size={14} /> Demo only. No payment is processed; use any 16 digits.</p>
               </div>
             )}
         </motion.div>
@@ -1198,7 +1198,7 @@ function Confirmation({ id, go }: { id: string; go: (p: Page) => void }) {
         </svg>
       </motion.div>
       <span className="at-kicker">Order {o.id}</span>
-      <SplitText as="h1" text={`Thank you — it's on its way.`} delay={0.3} />
+      <SplitText as="h1" text={`Thanks, your order is confirmed.`} delay={0.3} />
       <p>A confirmation is on its way to your inbox. We'll send updates as your pieces are packed and delivered.</p>
       <div className="at-confirm-grid">
         <div className="at-panel">
@@ -1428,7 +1428,7 @@ export default function AtelierWeb() {
           <div className="at-footer-big">ATELIER</div>
           <div className="at-footer-cols">
             <form onSubmit={(e) => e.preventDefault()}>
-              <label htmlFor="at-news">Letters from the studio — once a month.</label>
+              <label htmlFor="at-news">Monthly newsletter: new products and restocks.</label>
               <div><input id="at-news" placeholder="Email address" type="email" /><button className="at-btn light">Subscribe</button></div>
             </form>
             <nav aria-label="Footer">

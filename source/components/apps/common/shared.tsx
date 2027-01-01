@@ -231,7 +231,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     <div className="cm-onboard">
       <motion.span className="cm-logo big" initial={{ rotate: -8, scale: 0.6, opacity: 0 }} animate={{ rotate: -3, scale: 1, opacity: 1 }} transition={spring}>common</motion.span>
       <h2>What are you into?</h2>
-      <p>Pick a few circles. Your feed starts with them — no follower count required.</p>
+      <p>Pick a few circles to start your feed. You can change them later.</p>
       <div className="cm-ob-chips">
         {list.map(([id, l], i) => (
           <motion.button key={id} aria-pressed={pick.includes(id)} onClick={() => setPick(pick.includes(id) ? pick.filter((x) => x !== id) : [...pick, id])} style={{ "--c": C(id).color } as React.CSSProperties} initial={{ opacity: 0, y: 14, rotate: i % 2 ? 3 : -3 }} animate={{ opacity: 1, y: 0, rotate: pick.includes(id) ? (i % 2 ? 2 : -2) : 0 }} transition={{ delay: 0.15 + i * 0.05, ...spring }} whileTap={{ scale: 0.92 }}>

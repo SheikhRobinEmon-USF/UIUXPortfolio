@@ -129,7 +129,7 @@ export const listings: Listing[] = [
     photos: [a("ecommerce.webp"), a("chair-dark.webp"), a("vase.webp"), a("stair-vase.webp"), a("mushroom-lamp.webp")],
     map: [44, 72],
     host: { name: "Diego", years: 3, superhost: false },
-    highlights: [["grid", "Walkable", "Cafés and live music within 5 minutes."], ["bolt", "Fast wifi", "Tested at 500 Mbps — good for calls."], ["key", "Self check-in", "Keypad entry."]],
+    highlights: [["grid", "Walkable", "Cafés and live music within 5 minutes."], ["bolt", "Fast wifi", "Tested at 500 Mbps."], ["key", "Self check-in", "Keypad entry."]],
     amenities: ["Fast wifi", "Dedicated workspace", "Kitchen", "Washer", "Air conditioning", "Rooftop"],
     desc: "A plaster-walled loft over a design studio, all warm light and curved furniture. Two blocks from South Congress.",
     blocked: blockedFrom([2, 9, 16, 17, 24]),

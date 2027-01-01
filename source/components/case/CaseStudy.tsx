@@ -19,7 +19,6 @@ export type CaseContent = {
   pattern: string;
   source: readonly [string, string] | string[];
   architecture: readonly string[] | string[];
-  frames: readonly { title: string; rows: readonly (readonly string[])[] }[];
   identity: string;
   result: string;
   reflection: string;
@@ -115,40 +114,24 @@ function Frame({ src, title, kind }: { src: string; title: string; kind: "web" |
   );
 }
 
-function Journey({ tour, color }: { tour: Tour; color: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
-  useEffect(() => {
-    const f = () => setDist(Math.max(0, (track.current?.scrollWidth || 0) - innerWidth + 80));
-    f();
-    window.addEventListener("resize", f);
-    return () => window.removeEventListener("resize", f);
-  }, []);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist]);
-  const steps = [...tour.web.map((t) => ({ t, k: "Web" })), ...tour.mobile.map((t) => ({ t, k: "Mobile" }))];
+function Flows({ tour }: { tour: Tour }) {
   return (
-    <section className="c-journey" ref={ref} style={{ height: `calc(100vh + ${dist}px)` }}>
-      <div className="c-journey-sticky">
-        <div className="c-journey-head">
-          <span className="eyebrow">04 — The complete journey</span>
-          <h2>
-            {steps.length} flows across <em>two platforms.</em>
-          </h2>
-        </div>
-        <motion.div className="c-journey-track" ref={track} style={{ x }}>
-          {steps.map((s, i) => (
-            <div className={`c-step ${s.k.toLowerCase()}`} key={i} style={{ "--c": color } as CSSProperties}>
-              <span className="c-step-n">{pad(i + 1)}</span>
-              <span className="c-step-k">{s.k}</span>
-              <p>{s.t}</p>
-            </div>
-          ))}
-        </motion.div>
-        <div className="c-journey-bar">
-          <motion.i style={{ scaleX: scrollYProgress }} />
-        </div>
+    <section className="c-flows">
+      <div className="c-flows-head">
+        <span className="eyebrow">04 · Flows</span>
+        <h2>What you can do in each prototype</h2>
+      </div>
+      <div className="c-flows-cols">
+        {([["Web", tour.web], ["Mobile app", tour.mobile]] as const).map(([k, list]) => (
+          <Reveal key={k} className="c-flows-col">
+            <h3>{k}</h3>
+            <ol>
+              {list.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -165,23 +148,23 @@ function Gallery({ slug, name }: { slug: string; name: string }) {
   return (
     <section className="c-gallery" ref={ref}>
       <div className="c-gallery-head">
-        <span className="eyebrow">05 — Key screens</span>
-        <Lines text="Selected moments from both apps." />
+        <span className="eyebrow">05 · Screens</span>
+        <Lines text="Key screens from both apps" />
       </div>
       <div className="c-gallery-web">
         <motion.figure style={{ y: y3 }}>
           <div className="c-browser-bar" aria-hidden="true"><i /><i /><i /><span>{name.toLowerCase()}.app</span></div>
-          <img src={shot("web-1")} alt={`${name} web — home`} loading="lazy" />
+          <img src={shot("web-1")} alt={`${name} web, home`} loading="lazy" />
         </motion.figure>
         <motion.figure style={{ y: y1 }}>
           <div className="c-browser-bar" aria-hidden="true"><i /><i /><i /><span>{name.toLowerCase()}.app</span></div>
-          <img src={shot("web-2")} alt={`${name} web — detail`} loading="lazy" />
+          <img src={shot("web-2")} alt={`${name} web, detail`} loading="lazy" />
         </motion.figure>
       </div>
       <div className="c-gallery-phones">
         {["mobile-1", "mobile-2", "mobile-3"].map((n, i) => (
           <motion.figure key={n} className="c-gphone" style={{ y: i === 1 ? y2 : y1 }}>
-            <img src={shot(n)} alt={`${name} mobile — screen ${i + 1}`} loading="lazy" />
+            <img src={shot(n)} alt={`${name} mobile, screen ${i + 1}`} loading="lazy" />
           </motion.figure>
         ))}
       </div>
@@ -259,7 +242,7 @@ function ExperimentPanel({ slug, e }: { slug: string; e: Experiment }) {
             {e.study.results.quotes?.map((q) => <blockquote key={q}>“{q}”</blockquote>)}
           </div>
         ) : (
-          <p className="c-note">Does earlier fee disclosure change budget decisions? Not answered yet — this section will report success counts, time observations and friction once the five sessions are complete.</p>
+          <p className="c-note">Does earlier fee disclosure change budget decisions? Not answered yet. This section will report success counts, timings and friction once the five sessions are complete.</p>
         )}
         <a className="c-source" href={e.script} target="_blank" rel="noreferrer">Study script and log template ↗</a>
       </div>
@@ -306,7 +289,7 @@ function NextProject({ next }: { next: Project }) {
         <img {...projectArtwork(next.slug)} sizes="100vw" alt="" loading="lazy" />
       </div>
       <div className="c-next-copy">
-        <span className="eyebrow">Next project — {next.label}</span>
+        <span className="eyebrow">Next project · {next.label}</span>
         <strong>
           {next.name}
           <i>.</i>
@@ -438,7 +421,7 @@ export default function CaseStudy({
       </section>
 
       <section className="c-intro">
-        <span className="eyebrow">01 — Overview</span>
+        <span className="eyebrow">01 · Overview</span>
         <ScrollText text={content.concept} />
         <div className="c-intro-ctas">
           <a className="c-btn" href={route(`/play/${project.slug}/?view=web`)}>Open the web prototype</a>
@@ -451,7 +434,6 @@ export default function CaseStudy({
           ["The problem", project.problem],
           ["Who it's for", project.audience],
           ["Hypothesis", project.hypothesis],
-          ["Persona (illustrative)", project.persona],
         ].map(([k, v], i) => (
           <Reveal key={k} delay={i * 0.08} className="c-fact">
             <span className="c-fact-n">{pad(i + 1)}</span>
@@ -463,11 +445,11 @@ export default function CaseStudy({
 
       <section className="c-opportunity">
         <div>
-          <span className="eyebrow">02 — Opportunity</span>
+          <span className="eyebrow">02 · Goal</span>
           <Lines text={content.opportunity} />
         </div>
         <Reveal className="c-research" delay={0.1}>
-          <h3>What informed the approach</h3>
+          <h3>Research</h3>
           <p>{content.pattern}</p>
           <a className="c-source" href={content.source[1]} target="_blank" rel="noreferrer">
             {content.source[0]} ↗
@@ -483,16 +465,16 @@ export default function CaseStudy({
 
       <section className="c-platforms">
         <div className="c-platforms-head">
-          <span className="eyebrow">03 — One product, two platforms</span>
-          <Lines text="Live prototypes — try them right here." />
-          <p>Both run on the same local data: add something on the phone and it appears on the web. Each platform follows its own conventions rather than shrinking one into the other.</p>
+          <span className="eyebrow">03 · Prototypes</span>
+          <Lines text="Web and iOS, running on the same data" />
+          <p>Both prototypes share local browser data, so an item added on the phone appears on the web. Each follows its own platform conventions instead of scaling one layout down.</p>
         </div>
         <div className="c-platforms-grid">
           <Reveal className="c-platform web">
             <Frame src={web} title={project.name} kind="web" />
             <div className="c-platform-cap">
               <strong>Web</strong>
-              <span>Hover states, multi-column layouts, drawers and keyboard flow.</span>
+              <span>Multi-column layouts, drawers, hover states and keyboard support.</span>
               <a href={route(`/play/${project.slug}/?view=web`)}>Full screen ↗</a>
             </div>
           </Reveal>
@@ -502,7 +484,7 @@ export default function CaseStudy({
             </div>
             <div className="c-platform-cap">
               <strong>iOS app</strong>
-              <span>Tab bar, sheets, swipe gestures, thumb-zone actions.</span>
+              <span>Tab bar, bottom sheets, swipe gestures and primary actions within thumb reach.</span>
               <a href={route(`/play/${project.slug}/?view=mobile`)}>Full screen ↗</a>
             </div>
           </Reveal>
@@ -511,37 +493,14 @@ export default function CaseStudy({
 
       {content.experiment && <ExperimentPanel slug={project.slug} e={content.experiment} />}
 
-      <Journey tour={tour} color={project.color} />
+      <Flows tour={tour} />
 
       <Gallery slug={project.slug} name={project.name} />
 
-      <section className="c-wire">
-        <div className="c-wire-head">
-          <span className="eyebrow">06 — Structure</span>
-          <Lines text="Low-fidelity first, so the hierarchy is settled before the pixels." />
-        </div>
-        <div className="c-wire-grid">
-          {content.frames.map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.1} className="c-wire-card">
-              <div className="c-wire-page">
-                {f.rows.map((row, r) => (
-                  <div className="c-wire-row" key={r}>
-                    {row.map((b) => (
-                      <span key={b}>{b}</span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <h3>{f.title}</h3>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       <section className="c-system" style={{ "--display": system.display.css } as CSSProperties}>
         <div className="c-system-head">
-          <span className="eyebrow">07 — Visual system</span>
-          <Lines text={`The ${project.name} design language.`} />
+          <span className="eyebrow">06 · Visual system</span>
+          <Lines text="Colour, type and motion" />
           <p>{content.identity}</p>
         </div>
         <div className="c-swatches">
@@ -573,34 +532,28 @@ export default function CaseStudy({
                 <dd>{system.motion}</dd>
               </div>
             </dl>
-            <h3>Principles</h3>
-            <ol>
-              {system.principles.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ol>
           </Reveal>
         </div>
       </section>
 
       <section className="c-outcome">
         <div>
-          <span className="eyebrow">08 — Outcome</span>
-          <Lines text="What the prototype proves — and what it doesn't yet." />
+          <span className="eyebrow">07 · Outcome</span>
+          <Lines text="What works, and what still needs testing" />
         </div>
         <div className="c-outcome-cols">
           <Reveal>
-            <h3>Signature interaction</h3>
+            <h3>Key interaction</h3>
             <p>{project.signature}</p>
             <h3>Trade-off</h3>
             <p>{project.tradeoff}</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <h3>Result</h3>
+            <h3>What the prototype does</h3>
             <p>{content.result}</p>
             <h3>Next to test</h3>
             <p>{content.reflection}</p>
-            <p className="c-note">Personas and hypotheses are illustrative. This is an independent concept: no recruited usability study or business results are claimed.</p>
+            <p className="c-note">This is a self-initiated concept with fictional data. Hypotheses have not been tested with users yet, and no business results are claimed.</p>
           </Reveal>
         </div>
       </section>

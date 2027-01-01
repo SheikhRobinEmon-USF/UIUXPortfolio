@@ -56,7 +56,7 @@ const now = Date.now();
 export const seedPosts: Post[] = [
   { id: "p1", by: "mina", circle: "illo", kind: "critique", text: "New editorial piece for a short story about reading in winter. I'm unsure about the background — does the green fight with the burgundy?", img: a("social.webp"), focus: ["Colour", "Composition"], likes: 184, ago: "2h", ts: now - 2 * 36e5, comments: [
     { id: "c1", by: "zara", text: "The green actually makes the dress glow. I'd keep it but darken the window light so the face reads first.", tag: "Colour", likes: 24, ago: "1h", replies: [{ id: "c1r", by: "mina", text: "Ooh, good call on the window. Trying it now.", likes: 6, ago: "52m" }] },
-    { id: "c2", by: "kai", text: "Composition is lovely — the book creates a great diagonal.", tag: "Composition", likes: 11, ago: "40m" },
+    { id: "c2", by: "kai", text: "The book makes a strong diagonal. I'd keep that.", tag: "Composition", likes: 11, ago: "40m" },
   ] },
   { id: "p2", by: "noah", circle: "film", kind: "image", text: "Lake fog at 6am. Portra 400, pushed one stop. Worth the alarm.", img: a("stays.webp"), likes: 342, ago: "4h", ts: now - 4 * 36e5, comments: [{ id: "c3", by: "lou", text: "The smoke from the chimney! Perfect timing.", likes: 8, ago: "3h" }] },
   { id: "p3", by: "ama", circle: "type", kind: "poll", text: "Settling a studio argument: which feels more ‘editorial’ for a magazine masthead?", art: 7, poll: { options: ["High-contrast serif", "Condensed grotesk", "Mono, all caps"], votes: [128, 74, 31] }, likes: 61, ago: "6h", ts: now - 6 * 36e5, comments: [] },
@@ -83,13 +83,13 @@ export const seedNotes: Note[] = [
   { id: "n1", kind: "like", by: "mina", text: "liked your comment", ago: "12m", read: false, post: "p5" },
   { id: "n2", kind: "follow", by: "kai", text: "started following you", ago: "1h", read: false },
   { id: "n3", kind: "event", by: "illo", text: "Sunday sketch-along starts in 2 days", ago: "3h", read: false },
-  { id: "n4", kind: "comment", by: "zara", text: "replied: “And one clear next step — yes!”", ago: "20h", read: true, post: "p5" },
+  { id: "n4", kind: "comment", by: "zara", text: "replied: “Agreed, and give it one clear next step.”", ago: "20h", read: true, post: "p5" },
   { id: "n5", kind: "mention", by: "ama", text: "mentioned you in Type Nerds", ago: "2d", read: true, post: "p3" },
 ];
 
 export const replies = [
   "Haha, totally. Let's chat more at the next meetup!",
-  "Oh nice — send me a link when it's up 🙌",
+  "Nice, send me a link when it's up",
   "Yes! I'll save you a spot.",
   "That's a great point, I hadn't thought of it that way.",
 ];

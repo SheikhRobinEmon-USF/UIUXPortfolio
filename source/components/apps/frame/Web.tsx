@@ -29,7 +29,7 @@ function HoverCard({ t, onOpen, onPlay, progress, top }: { t: Title; onOpen: () 
       }}
     >
       {top && <span className="fr-top-n" aria-hidden="true">{top}</span>}
-      <button className="fr-card-btn" onClick={onOpen} aria-label={`${t.name} — more info`}>
+      <button className="fr-card-btn" onClick={onOpen} aria-label={`${t.name}, more info`}>
         <Poster t={t} wide={!top} />
         {progress != null && <ProgressLine value={progress} />}
       </button>

@@ -1,4 +1,3 @@
-type Frame = { title: string; rows: string[][] };
 export type Experiment = {
   hypothesis: string;
   earlier: string;
@@ -23,7 +22,6 @@ type CaseStudy = {
   pattern: string;
   source: [string, string];
   architecture: string[];
-  frames: Frame[];
   identity: string;
   result: string;
   reflection: string;
@@ -32,9 +30,9 @@ type CaseStudy = {
 export const caseStudies: Record<string, CaseStudy> = {
   ecommerce: {
     concept:
-      "ATELIER is a curated shop for furniture and everyday objects. It turns a beautiful photograph into a confident purchase — with materials, colourways and the real cost of every option visible before anything goes in the bag.",
+      "ATELIER is a concept shop for furniture and homeware. The goal: at every step a shopper knows what an option costs, when it will arrive and how to undo a choice.",
     opportunity:
-      "Let shoppers move from inspiration to an informed purchase without guessing which option changes the price, whether it fits, or what happens if they change their mind.",
+      "Show the price, delivery date and return terms of each option before it goes in the bag.",
     pattern:
       "Baymard's large-scale testing repeatedly finds that variation selection, applied filters, delivery-cost visibility and checkout field design are where e-commerce usability breaks down. ATELIER keeps browsing loose and editorial, then makes every step after ‘Add to bag’ explicit and reversible.",
     source: ["Baymard Institute · E-commerce UX research", "https://baymard.com/research"],
@@ -43,13 +41,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: Home, Search, Saved, Bag and Account tabs. Variants live in a bottom sheet; checkout ends with swipe-to-pay.",
       "Both platforms share the same bag, wishlist and orders, so a session can start on the phone and finish on the desktop.",
     ],
-    frames: [
-      { title: "Shop", rows: [["Filters", "Applied chips", "Sort · density"], ["Card", "Card", "Card"], ["Card", "Card", "Card"]] },
-      { title: "Product", rows: [["Thumbs", "Zoom gallery", "Name · rating · price"], ["Colour", "Size", "Add to bag"], ["Reviews", "Distribution", "Complete the look"]] },
-      { title: "Checkout", rows: [["Step 1 · 2 · 3", "Summary"], ["Address / delivery / payment", "Fees and total"], ["Back", "Continue"]] },
-    ],
     identity:
-      "An editorial palette of cream, espresso and clay with Instrument Serif display type gives the photography room. Square corners and slow easing on the web feel like a gallery; the app softens radii for touch while keeping the same voice.",
+      "Cream, espresso and clay, with Instrument Serif for headings and Inter Tight for text. The web version uses square corners; the app uses 14 px radii for touch.",
     result:
       "The full purchase loop works in both platforms: colour and size update the price live, the bag tracks free-delivery progress and promo codes, web checkout links each error to its field and preserves the rest of the order while the shopper corrects it, orders advance through a timeline, and delivered items can be returned with a reason and pickup slot.",
     reflection:
@@ -57,9 +50,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   social: {
     concept:
-      "COMMON is a creative community built around small circles instead of follower counts. Members share work in progress, ask for structured critique, run polls and meet up at circle events.",
+      "COMMON is a concept community app organised around small circles instead of follower counts. Members post work in progress, ask for critique, run polls and RSVP to circle events.",
     opportunity:
-      "Make it easy for a new member to find a relevant conversation and get useful feedback before they have an audience — and make feedback specific instead of a pile of hearts.",
+      "Help a new member find a relevant conversation and get specific feedback before they have an audience.",
     pattern:
       "Community platforms separate interest-based discovery from a personal following, and use topic labels to organise conversations. COMMON starts with interest selection, keeps feed scope and sort as explicit controls, and adds ‘critique’ posts whose comments are tagged by what they address.",
     source: ["Reddit Help · How recommendations and post flair work", "https://support.reddithelp.com/hc/en-us/articles/23511859482388-Reddit-s-Approach-to-Content-Recommendations"],
@@ -68,13 +61,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: stories with tap/hold navigation, double-tap to like, comments in a sheet, a centre Create tab, circles, chat and an editable profile.",
       "Posts, votes, joins, RSVPs and messages are shared between platforms.",
     ],
-    frames: [
-      { title: "Feed", rows: [["Nav", "Stories", "Events"], ["", "Composer prompt", "Creators"], ["", "Post · Post", "Trending"]] },
-      { title: "Critique", rows: [["Artwork", "Context"], ["", "Feedback filter"], ["", "Tagged comments · reply"]] },
-      { title: "Compose", rows: [["Work", "Critique", "Poll", "Thought"], ["Circle", "Caption", "Media"], ["Audience", "Publish"]] },
-    ],
     identity:
-      "A sticker-like system — lime, lilac and coral on paper with ink outlines and offset shadows — signals a playful, low-pressure space. Space Grotesk keeps it crafty but legible; springy motion rewards participation.",
+      "Paper and ink with lime, lilac and coral accents, outlined cards and offset shadows. Space Grotesk throughout; feedback animations are short and springy.",
     result:
       "Members can onboard into circles, post four kinds of content (including uploaded images), vote, comment with critique tags, reply in threads, join circles and RSVP, follow creators, watch stories, and chat with simulated replies.",
     reflection:
@@ -82,9 +70,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   streaming: {
     concept:
-      "FRAME is a cinematic streaming service for slow, beautiful stories. It gets people from ‘what should I watch?’ to watching quickly — with previews, honest metadata and a reliable way back to where they left off.",
+      "FRAME is a concept streaming service for documentaries and short films. It focuses on two moments: choosing what to watch, and picking up where you left off.",
     opportunity:
-      "Reduce decision time by letting the footage speak, and make resuming effortless across devices and profiles.",
+      "Shorten the time spent choosing by showing a preview and the key facts on hover, and make resuming reliable across profiles.",
     pattern:
       "Streaming discovery surfaces put synopsis, maturity and progress up front, preview on intent rather than everywhere, and keep a ‘continue watching’ row tied to real progress. FRAME adapts those patterns to mouse, keyboard and touch.",
     source: ["Netflix Help · Navigating and playing", "https://help.netflix.com/en/node/321880164349028"],
@@ -93,23 +81,18 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: profiles → Home, New & Hot reminders, vertical Clips, Downloads with progress, My FRAME; the player rotates into landscape.",
       "Watch progress, list, likes, reminders and downloads persist per device and appear on both platforms.",
     ],
-    frames: [
-      { title: "Home", rows: [["Hero preview · Play · Info"], ["Continue watching"], ["Top 5", "New this week"]] },
-      { title: "Title", rows: [["Preview", "Play · List · Like"], ["Synopsis", "Cast · genres"], ["Episodes", "More like this"]] },
-      { title: "Player", rows: [["Back", "Title · episode"], ["Skip intro", "Up next"], ["Scrub · controls · CC · speed"]] },
-    ],
     identity:
-      "Near-black with a lilac glow and a red ‘signal’ accent keeps attention on the image. Syne gives titles a poster-like presence; motion is cinematic — slow fades, hover cards that grow into previews, controls that step aside.",
+      "Near-black with lilac and a red accent for live states. Syne for titles and Inter Tight for text. Hover cards expand into previews; player controls hide after a few seconds without input.",
     result:
-      "Original captioned clips play through a custom player that saves progress, offers skip intro and an up-next countdown, and resumes from the right episode. Hover previews, reminders, downloads and kids-profile filtering all work.",
+      "Captioned clips play through a custom player that saves progress, offers skip intro and an up-next countdown, and resumes from the right episode. Hover previews, reminders, downloads and kids-profile filtering all work.",
     reflection:
       "Test how often hover previews help versus distract, whether the up-next countdown is too eager, and how download management should behave on limited storage.",
   },
   health: {
     concept:
-      "VITAL is a gentle wellness companion. It shows the day at a glance — movement, heart, sleep and fuel — and makes the small things easy: a walk, a glass of water, a minute of breathing, a habit kept.",
+      "VITAL is a concept wellness app covering activity, heart rate, sleep, food and habits. The daily summary leads with progress, and the most common logs take one tap.",
     opportunity:
-      "Make logging feel encouraging rather than judgemental, and turn raw numbers into a sense of direction.",
+      "Make logging feel neutral rather than judgemental, and compare trends with the person's own baseline instead of single readings.",
     pattern:
       "Health summaries work best with scannable highlights, category drill-down and trends over single readings. VITAL leads with rings and a plain-language insight, keeps every common log one tap away, and frames trends against your own baseline.",
     source: ["Apple · Health app data and trends", "https://support.apple.com/guide/iphone/iphe3d379c32/ios"],
@@ -118,13 +101,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: Summary, Activity, Sleep (night mode), Mind and Habits tabs, with a full-screen live workout and bottom-sheet logging.",
       "Workouts, meals, water, habits, mindful minutes and journal entries update both platforms.",
     ],
-    frames: [
-      { title: "Summary", rows: [["Rings", "Move · Exercise · Stand"], ["Heart", "Sleep"], ["Fuel · water", "Habits"]] },
-      { title: "Live workout", rows: [["Type", "Live"], ["Timer"], ["BPM", "kcal", "km"], ["Pause", "Hold to end"]] },
-      { title: "Sleep", rows: [["Duration", "Score"], ["Hypnogram"], ["Stage totals"]] },
-    ],
     identity:
-      "Sage and pine with a ring trio of coral, lime and sky keep the interface calm while data stays vivid. DM Sans and large radii make it friendly; sleep switches to a night palette.",
+      "Sage and pine, with coral, lime and sky for the three rings. DM Sans with large radii; the sleep view switches to a dark palette.",
     result:
       "People can run a live workout (simulated heart rate, energy and distance) that closes rings, log meals and water, check habits with streaks, follow a paced breathing session, inspect any night's sleep stages, scrub trends and journal their mood.",
     reflection:
@@ -132,7 +110,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   finance: {
     concept:
-      "MONETA brings accounts, spending, budgets and goals together so people can see where money goes — and act on it with confidence.",
+      "MONETA is a concept personal-finance app that puts accounts, spending, budgets and goals in one place, with each transaction linked to the budget it affects.",
     opportunity:
       "Connect every transaction to a budget or goal, make recurring costs visible, and give consequential actions like sending money a clear review and confirmation.",
     pattern:
@@ -143,13 +121,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile (dark): Home, Activity, Pay (keypad), Cards and Plan tabs; transaction details and confirmations in sheets.",
       "Balances, categories, splits, budgets, goals, cards and transfers stay in sync across platforms.",
     ],
-    frames: [
-      { title: "Overview", rows: [["Net worth chart", "Send"], ["Accounts", "Spending donut"], ["Cash flow", "Upcoming"]] },
-      { title: "Send", rows: [["Recipient"], ["Amount", "From account"], ["Review", "Face ID", "Done"]] },
-      { title: "Budgets", rows: [["Left to spend", "Pace"], ["Category · bar · status"], ["Edit limit"]] },
-    ],
     identity:
-      "Fog and navy with a cobalt action colour and mint/red for gains and alerts. Manrope labels with JetBrains Mono figures keep numbers tabular; the mobile app flips to a deep navy theme with soft-blue accents.",
+      "Fog and navy with cobalt for actions, mint for gains and red for alerts. Manrope for labels and JetBrains Mono for figures so amounts line up; the mobile app uses a dark navy theme.",
     result:
       "Users can scrub net worth, recategorise, split and annotate transactions, adjust budgets against a pace marker, cancel and resume subscriptions, create and fund goals, freeze cards and change limits, and send money with validation, review and a simulated Face ID step.",
     reflection:
@@ -157,9 +130,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   food: {
     concept:
-      "CRAVE is neighbourhood food delivery that is honest about time and cost. It helps hungry people pick quickly, customise confidently and always know where their order is.",
+      "CRAVE is a concept food-delivery app for local restaurants. It addresses three causes of uncertainty when ordering: required dish options, fees and order status.",
     opportunity:
-      "Remove surprises: make required choices obvious, show every fee before the last screen, and keep live status one glance away.",
+      "Make required choices obvious, show every fee before the final screen, and keep the order status visible.",
     pattern:
       "Delivery apps set address context early, separate meal price from fees, and present staged order status with an estimate. CRAVE validates required options in the dish sheet, explains each fee in place, and pairs a live map with a step timeline.",
     source: ["DoorDash Help · Fees and order tracking", "https://help.doordash.com/en-us/consumers/article/what-fees-do-i-pay?langue=en_US"],
@@ -168,13 +141,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: Home, Search, Orders and Account; collapsing restaurant header, floating cart bar, swipe to order, and a draggable tracking sheet over the map.",
       "Cart, favourites, address and orders are shared between platforms.",
     ],
-    frames: [
-      { title: "Restaurant", rows: [["Cover · rating · ETA · fee"], ["Sections", "Popular", "Your order"], ["", "Dish · Dish", ""]] },
-      { title: "Dish", rows: [["Photo", "Required group"], ["", "Optional extras"], ["", "Qty · Add · price"]] },
-      { title: "Tracking", rows: [["Map with courier", "ETA"], ["", "Stage timeline"], ["", "Courier · chat · rate"]] },
-    ],
     identity:
-      "Cream with chili, tangerine and basil — appetising without shouting. Bricolage Grotesque gives a bold, friendly voice; motion is bouncy and quick, and the courier glides along the route.",
+      "Cream with chili, tangerine and basil. Bricolage Grotesque for headings and text; buttons are large and transitions are quick.",
     result:
       "A full order works end to end: required choices block adding until satisfied, carts from different restaurants ask before replacing, checkout explains fees and tips, tracking auto-advances with a moving courier, and delivered orders can be rated and reordered.",
     reflection:
@@ -202,9 +170,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
   stays: {
     concept:
-      "ROAM is for slow travel — distinctive stays chosen with care. It keeps dates, guests and the total price in view from the first search to the itinerary.",
+      "ROAM is a concept booking app for holiday rentals. Dates, guests and the total price stay visible from the first search to the trip itinerary.",
     opportunity:
-      "Let travellers compare places on a map without losing context, and never be surprised by the total at checkout.",
+      "Let travellers compare places on a map without losing their search, and show the total price before checkout.",
     pattern:
       "Stay search starts with destination, dates and guests, supports linked map and list comparison, and shows the total for the chosen stay early. ROAM carries the total onto map pins and cards, blocks booked nights in the calendar, and keeps the reserve card's breakdown live.",
     source: ["Airbnb · Total price display", "https://news.airbnb.com/total-price-display-is-now-standard-globally"],
@@ -213,13 +181,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Mobile: stepped full-screen search, list/map toggle with a synced card rail, swipe galleries, sticky reserve bar, trips, wishlists and inbox.",
       "Search, wishlists and trips are shared between platforms.",
     ],
-    frames: [
-      { title: "Results", rows: [["Where · When · Who"], ["Categories", "Filters", "Map"], ["Card · Card", "Pins with totals"]] },
-      { title: "Listing", rows: [["Photo mosaic"], ["Host · highlights", "Reserve card"], ["Calendar · reviews", "Breakdown"]] },
-      { title: "Trip", rows: [["Hero · countdown"], ["Itinerary", "Messages"], ["Check-in · wifi", "Cancel"]] },
-    ],
     identity:
-      "Linen, bark and terracotta with moss and sky from the landscapes themselves. Fraunces gives the headlines warmth, DM Sans keeps controls quiet; motion is unhurried — pins lift, galleries glide.",
+      "Linen, bark and terracotta with moss and sky. Fraunces for headings and DM Sans for controls; map pins lift on hover and galleries slide between photos.",
     result:
       "Travellers can search with a range calendar that respects booked nights, filter by price histogram, compare on a linked map, save to named wishlists, reserve with a live breakdown, book with a host message, and manage or cancel the trip with a calculated refund.",
     reflection:

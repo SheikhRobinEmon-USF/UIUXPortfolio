@@ -5,7 +5,6 @@ export type System = {
   text: { family: string; css: string };
   radius: string;
   motion: string;
-  principles: string[];
 };
 
 export const systems: Record<string, System> = {
@@ -17,11 +16,10 @@ export const systems: Record<string, System> = {
       { name: "Sand", hex: "#D7C5A9" },
       { name: "Paper", hex: "#FBF8F2" },
     ],
-    display: { family: "Instrument Serif", css: '"Instrument Serif", serif', sample: "Objects for a quieter life." },
+    display: { family: "Instrument Serif", css: '"Instrument Serif", serif', sample: "Forma Lounge Chair" },
     text: { family: "Inter Tight", css: '"Inter Tight", sans-serif' },
     radius: "0 on web, 14 px on mobile",
-    motion: "Slow, gallery-like easing; images scale on hover; a product image flies into the bag.",
-    principles: ["Photography leads; chrome recedes", "Price impact of every option is visible", "Nothing irreversible without a clear review step"],
+    motion: "Slow easing; images scale slightly on hover; the product image moves into the bag on add.",
   },
   social: {
     palette: [
@@ -31,11 +29,10 @@ export const systems: Record<string, System> = {
       { name: "Lilac", hex: "#B9A6FF" },
       { name: "Coral", hex: "#FF7A59" },
     ],
-    display: { family: "Space Grotesk", css: '"Space Grotesk", sans-serif', sample: "Find your kind of people." },
+    display: { family: "Space Grotesk", css: '"Space Grotesk", sans-serif', sample: "Saturday sketch walk" },
     text: { family: "Space Grotesk", css: '"Space Grotesk", sans-serif' },
     radius: "20 px cards, pill chips",
-    motion: "Springy, playful feedback: heart bursts, sticker-like chips, story progress.",
-    principles: ["Circles before follower counts", "Feedback is specific, not just likes", "Low-pressure posting"],
+    motion: "Short spring animations on likes and chips; segmented story progress.",
   },
   streaming: {
     palette: [
@@ -45,11 +42,10 @@ export const systems: Record<string, System> = {
       { name: "Signal", hex: "#F05A4F", ink: "#fff" },
       { name: "Mist", hex: "#ECEBF5" },
     ],
-    display: { family: "Syne", css: "Syne, sans-serif", sample: "Stories worth staying in for." },
+    display: { family: "Syne", css: "Syne, sans-serif", sample: "Continue watching" },
     text: { family: "Inter Tight", css: '"Inter Tight", sans-serif' },
     radius: "8 px posters, 14 px panels",
-    motion: "Cinematic: hover cards expand into previews, controls fade after inactivity.",
-    principles: ["Let the footage sell the title", "Always show where you left off", "Remove decisions, not choice"],
+    motion: "Hover cards expand into previews; player controls fade after inactivity.",
   },
   health: {
     palette: [
@@ -59,11 +55,10 @@ export const systems: Record<string, System> = {
       { name: "Lime", hex: "#B8E04A" },
       { name: "Sky", hex: "#58C4F0" },
     ],
-    display: { family: "DM Sans", css: '"DM Sans", sans-serif', sample: "Small steps. Better days." },
+    display: { family: "DM Sans", css: '"DM Sans", sans-serif', sample: "6 h 48 min asleep" },
     text: { family: "DM Sans", css: '"DM Sans", sans-serif' },
     radius: "24 px, soft and friendly",
     motion: "Rings fill on launch, breathing animation paced to 4-7-8, gentle confetti on streaks.",
-    principles: ["Encourage, never shame", "One tap to log the common things", "Trends over single numbers"],
   },
   finance: {
     palette: [
@@ -73,11 +68,10 @@ export const systems: Record<string, System> = {
       { name: "Mint", hex: "#2BC48A" },
       { name: "Alert", hex: "#E5484D", ink: "#fff" },
     ],
-    display: { family: "Manrope", css: "Manrope, sans-serif", sample: "Make room for what matters." },
+    display: { family: "Manrope", css: "Manrope, sans-serif", sample: "Net worth $34,844.79" },
     text: { family: "JetBrains Mono (figures)", css: '"JetBrains Mono", monospace' },
     radius: "12 px web, 20 px mobile cards",
-    motion: "Precise and calm: scrub-able charts, number roll-ups, biometric confirmation.",
-    principles: ["Every number has a source", "Consequential actions get a review", "Tabular figures for scanning"],
+    motion: "Charts you can scrub, counting numbers, and a biometric confirmation step.",
   },
   food: {
     palette: [
@@ -87,11 +81,10 @@ export const systems: Record<string, System> = {
       { name: "Basil", hex: "#2F7D4F", ink: "#fff" },
       { name: "Char", hex: "#1E1410", ink: "#FFF8EF" },
     ],
-    display: { family: "Bricolage Grotesque", css: '"Bricolage Grotesque", sans-serif', sample: "Good food, closer." },
+    display: { family: "Bricolage Grotesque", css: '"Bricolage Grotesque", sans-serif', sample: "Good Buns · 20–30 min" },
     text: { family: "Bricolage Grotesque", css: '"Bricolage Grotesque", sans-serif' },
     radius: "18 px, chunky buttons",
-    motion: "Appetising and quick: bouncy add-to-cart, a courier that moves along the route.",
-    principles: ["Fees before the final screen", "Required choices are obvious", "Status is always one glance away"],
+    motion: "Quick: a short bounce on add-to-cart, and the courier moves along the route.",
   },
   stays: {
     palette: [
@@ -101,10 +94,9 @@ export const systems: Record<string, System> = {
       { name: "Moss", hex: "#5B6B4A", ink: "#fff" },
       { name: "Sky", hex: "#A9C2C9" },
     ],
-    display: { family: "Fraunces", css: "Fraunces, serif", sample: "Somewhere feels like you." },
+    display: { family: "Fraunces", css: "Fraunces, serif", sample: "Juniper Lake Cabin" },
     text: { family: "DM Sans", css: '"DM Sans", sans-serif' },
     radius: "16 px, generous whitespace",
-    motion: "Unhurried: map pins lift on hover, galleries glide, calendars fill as you drag.",
-    principles: ["Total price, everywhere", "Map and list never drift apart", "Dates, guests, then everything else"],
+    motion: "Map pins lift on hover, galleries slide, and the calendar range fills as you drag.",
   },
 };

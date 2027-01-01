@@ -315,7 +315,7 @@ function TripScreen({ nav }: { nav: Nav }) {
           <div><small>Checkout</small><strong>{new Date(t.end + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</strong><span>11:00 AM</span></div>
         </div>
         <div className="ph-list rmm-plist">
-          {[["key", "Check-in method", "Smart lock — code arrives 24h before"], ["wifi", "Wifi details", "Available on arrival day"], ["route", "Directions", l.place], ["list", "House manual", "Stove, kayaks, trash day"], ["chat", `Message ${l.host.name}`, "Usually replies within an hour"]].map(([i, a, b]) => (
+          {[["key", "Check-in method", "Smart lock, code sent 24 h before"], ["wifi", "Wifi details", "Available on arrival day"], ["route", "Directions", l.place], ["list", "House manual", "Stove, kayaks, trash day"], ["chat", `Message ${l.host.name}`, "Usually replies within an hour"]].map(([i, a, b]) => (
             <button key={a} className="ph-row" onClick={() => toast(a, { icon: i })}><Icon name={i} /><span className="grow">{a}<small>{b}</small></span><Icon name="next" size={16} /></button>
           ))}
         </div>
@@ -369,7 +369,7 @@ function InboxTab() {
         {threads.map((l, i) => (
           <div key={i} className="ph-row">
             <span className="rm-host-av">{l.host.name[0]}</span>
-            <span className="grow"><strong>{l.host.name}</strong><small>“So glad you're coming — door code arrives the day before.”</small></span>
+            <span className="grow"><strong>{l.host.name}</strong><small>“Thanks for booking. I'll send the door code the day before.”</small></span>
             {i === 0 && <span className="rmm-unread" />}
           </div>
         ))}

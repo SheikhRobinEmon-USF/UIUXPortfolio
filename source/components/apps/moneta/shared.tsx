@@ -68,7 +68,7 @@ export function CardFace({ c, revealed, onFlip, small = false }: { c: Card; reve
           <span className="mn-stripe" />
           <div className="mn-card-num">4716 2290 8813 {c.mask}</div>
           <div className="mn-card-meta"><span>EXP {c.exp}</span><span>CVC 3{c.mask.slice(1)}</span></div>
-          <small>Demo card — not a real number</small>
+          <small>Demo card, not a real number</small>
         </div>
       </motion.div>
     </motion.div>

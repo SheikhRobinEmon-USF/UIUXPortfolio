@@ -39,7 +39,7 @@ export const tours: Record<string, Tour> = {
       "Notifications and editable profile",
     ],
     mobile: [
-      "Tap a story ring — tap or hold to navigate",
+      "Open a story; tap or hold to navigate",
       "Double-tap a post to like it",
       "Open comments in a sheet and reply",
       "Create a post from the center tab",
@@ -90,7 +90,7 @@ export const tours: Record<string, Tour> = {
     ],
     mobile: [
       "Close a ring by logging movement",
-      "Start a live workout — pause, resume, finish",
+      "Start a live workout, then pause, resume and finish",
       "Take a one-minute breathing session",
       "Tap to add water, log a meal in a sheet",
       "Check off habits and grow a streak",
@@ -105,7 +105,7 @@ export const tours: Record<string, Tour> = {
   },
   finance: {
     web: [
-      "Net worth chart — scrub to read any day",
+      "Net worth chart you can scrub to any day",
       "Accounts and cards (freeze, limits, reveal)",
       "Transactions: search, filter, recategorise, split",
       "Budgets: adjust category limits",
@@ -141,7 +141,7 @@ export const tours: Record<string, Tour> = {
     ],
     mobile: [
       "Pick an address in a sheet",
-      "Open a restaurant — the header collapses",
+      "Open a restaurant; the header collapses on scroll",
       "Customise a dish in a bottom sheet",
       "Floating cart bar → checkout → swipe to order",
       "Track the courier on the map",

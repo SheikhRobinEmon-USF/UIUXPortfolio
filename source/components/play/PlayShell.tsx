@@ -231,7 +231,7 @@ export default function PlayShell({ project: p, tour }: { project: Project; tour
                 <Icon name="info" size={15} />{" "}
                 {compare
                   ? "Comparison variants run on their own data, separate from the regular CRAVE prototype."
-                  : "State is shared with the web version — add something here, then switch to Web."}
+                  : "State is shared with the web version. Add something here, then switch to Web."}
               </p>
             </aside>
           )}

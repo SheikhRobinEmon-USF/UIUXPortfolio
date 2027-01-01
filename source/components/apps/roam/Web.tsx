@@ -325,7 +325,7 @@ function ListingPage({ id, go, onSave }: { id: string; go: (p: Page) => void; on
               ))}
             </div>
             <div className="rm-reviews">
-              {[["Hannah", "October 2026", "Even more peaceful than the photos. The host thought of everything — we didn't want to leave."], ["Marcus", "September 2026", "Perfect for a reset weekend. Clear check-in instructions, spotless, and the location is unreal."], ["Priya", "August 2026", "Beautifully designed. Bring layers for the evenings, and plan to cook — the kitchen is great."]].map(([n, d, t]) => (
+              {[["Hannah", "October 2026", "Quieter than we expected and very clean. The kayaks were a highlight. The road in is gravel, so drive slowly after dark."], ["Marcus", "September 2026", "Perfect for a reset weekend. Clear check-in instructions, spotless, and the location is unreal."], ["Priya", "August 2026", "Beautifully designed. Bring layers for the evenings, and plan to cook — the kitchen is great."]].map(([n, d, t]) => (
                 <Reveal key={n} className="rm-review">
                   <span className="rm-host-av sm">{n[0]}</span>
                   <div><strong>{n}</strong><small>{d}</small><p>{t}</p></div>
@@ -507,7 +507,7 @@ function Trips({ id, go }: { id?: string; go: (p: Page) => void }) {
         </div>
         {t.status === "upcoming" && (
           <motion.div className="rm-confirmed" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <Icon name="check" size={20} /> {l.instant ? "Your reservation is confirmed." : `Request sent — ${l.host.name} usually replies within an hour.`} Confirmation {t.id}.
+            <Icon name="check" size={20} /> {l.instant ? "Your reservation is confirmed." : `Request sent. ${l.host.name} usually replies within an hour.`} Confirmation {t.id}.
           </motion.div>
         )}
         <div className="rm-trip-grid">
@@ -526,7 +526,7 @@ function Trips({ id, go }: { id?: string; go: (p: Page) => void }) {
             <h2>Messages</h2>
             <div className="rm-thread">
               {t.message && <p className="me">{t.message}</p>}
-              <p>Hi! So glad you're coming. Let me know if you need anything — I'll send the door code the day before. — {l.host.name}</p>
+              <p>Hi, thanks for booking. I'll send the door code the day before you arrive. Message me here if you need anything. {l.host.name}</p>
             </div>
             <h2>Payment</h2>
             <p className="rm-muted">{usd(t.total)} · Visa •••• 4242</p>
