@@ -53,6 +53,7 @@ Push to `main`; GitHub Pages deploys from `main` / `(root)`.
 - [Research notes](docs/RESEARCH.md): published usability research behind each project
 - [Design systems](docs/DESIGN_SYSTEM.md): palette, type and motion per product
 - [Validation](docs/VALIDATION.md): automated checks and results
+- [Image credits](docs/IMAGE_CREDITS.md): photo sources and licence
 - [CRAVE study script](docs/studies/crave-fee-disclosure.md) and [paid research options](docs/CONSULTANCY.md)
 
 ## Licence

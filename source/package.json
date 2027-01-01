@@ -7,7 +7,6 @@
     "preview": "node tests/server.mjs",
     "test": "playwright test",
     "test:static": "node --test tests/static.test.mjs",
-    "art": "node lib/generate-art.mjs",
     "audit": "node scripts/audit.mjs",
     "capture:motion": "node scripts/capture-motion.mjs",
     "capture:screens": "node scripts/capture-screens.mjs",

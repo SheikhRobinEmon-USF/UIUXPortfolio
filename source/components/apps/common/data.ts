@@ -54,23 +54,23 @@ export const events: Event[] = [
 
 const now = Date.now();
 export const seedPosts: Post[] = [
-  { id: "p1", by: "mina", circle: "illo", kind: "critique", text: "New editorial piece for a short story about reading in winter. I'm unsure about the background — does the green fight with the burgundy?", img: a("social.webp"), focus: ["Colour", "Composition"], likes: 184, ago: "2h", ts: now - 2 * 36e5, comments: [
-    { id: "c1", by: "zara", text: "The green actually makes the dress glow. I'd keep it but darken the window light so the face reads first.", tag: "Colour", likes: 24, ago: "1h", replies: [{ id: "c1r", by: "mina", text: "Ooh, good call on the window. Trying it now.", likes: 6, ago: "52m" }] },
-    { id: "c2", by: "kai", text: "The book makes a strong diagonal. I'd keep that.", tag: "Composition", likes: 11, ago: "40m" },
+  { id: "p1", by: "mina", circle: "illo", kind: "critique", text: "Test shot for a zine cover about reading at home. Is the chair too centred, and does the warm wall fight with the wood?", img: a("photos/still-desk.webp"), focus: ["Colour", "Composition"], likes: 184, ago: "2h", ts: now - 2 * 36e5, comments: [
+    { id: "c1", by: "zara", text: "The warm wall works. I'd darken the window light so the chair reads first.", tag: "Colour", likes: 24, ago: "1h", replies: [{ id: "c1r", by: "mina", text: "Ooh, good call on the window. Trying it now.", likes: 6, ago: "52m" }] },
+    { id: "c2", by: "kai", text: "The table edge makes a strong diagonal. I'd keep that.", tag: "Composition", likes: 11, ago: "40m" },
   ] },
-  { id: "p2", by: "noah", circle: "film", kind: "image", text: "Lake fog at 6am. Portra 400, pushed one stop. Worth the alarm.", img: a("stays.webp"), likes: 342, ago: "4h", ts: now - 4 * 36e5, comments: [{ id: "c3", by: "lou", text: "The smoke from the chimney! Perfect timing.", likes: 8, ago: "3h" }] },
+  { id: "p2", by: "noah", circle: "film", kind: "image", text: "Lake fog at 6am. Portra 400, pushed one stop. Worth the alarm.", img: a("photos/still-peaks.webp"), likes: 342, ago: "4h", ts: now - 4 * 36e5, comments: [{ id: "c3", by: "lou", text: "The smoke from the chimney! Perfect timing.", likes: 8, ago: "3h" }] },
   { id: "p3", by: "ama", circle: "type", kind: "poll", text: "Settling a studio argument: which feels more ‘editorial’ for a magazine masthead?", art: 7, poll: { options: ["High-contrast serif", "Condensed grotesk", "Mono, all caps"], votes: [128, 74, 31] }, likes: 61, ago: "6h", ts: now - 6 * 36e5, comments: [] },
-  { id: "p4", by: "kai", circle: "illo", kind: "image", text: "Material study: walnut, bouclé and a very lazy afternoon light.", img: a("studio.webp"), likes: 227, ago: "9h", ts: now - 9 * 36e5, comments: [] },
-  { id: "p5", by: "zara", circle: "ux", kind: "text", text: "Hot take: an empty state is the first screen most people ever see. Design it like a homepage, not an error.", likes: 412, ago: "1d", ts: now - 24 * 36e5, comments: [{ id: "c4", by: "me", text: "Agree — and give it one clear next step.", likes: 19, ago: "20h" }] },
-  { id: "p6", by: "lou", circle: "clay", kind: "image", text: "First firing of the season. Iron glaze came out darker than planned and I love it.", img: a("vase.webp"), likes: 96, ago: "1d", ts: now - 30 * 36e5, comments: [] },
+  { id: "p4", by: "kai", circle: "illo", kind: "image", text: "Reading chair in the afternoon light. Sketching it next.", img: a("photos/forma-cocoa.webp"), likes: 227, ago: "9h", ts: now - 9 * 36e5, comments: [] },
+  { id: "p5", by: "zara", circle: "ux", kind: "text", text: "Hot take: an empty state is the first screen most people ever see. Design it like a homepage, not an error.", likes: 412, ago: "1d", ts: now - 24 * 36e5, comments: [{ id: "c4", by: "me", text: "Agree, and give it one clear next step.", likes: 19, ago: "20h" }] },
+  { id: "p6", by: "lou", circle: "clay", kind: "image", text: "First firing of the season. The speckled glaze came out darker than planned.", img: a("photos/ceramics.webp"), likes: 96, ago: "1d", ts: now - 30 * 36e5, comments: [] },
 ];
 
 export const stories: { by: string; frames: { img?: string; art?: number; text: string }[] }[] = [
-  { by: "mina", frames: [{ art: 3, text: "Thumbnails for the winter series" }, { img: a("social.webp"), text: "…and the final!" }] },
-  { by: "noah", frames: [{ img: a("still-earth-0.webp"), text: "Scanning last week's rolls" }, { img: a("still-earth-2.webp"), text: "Frame 21 is the one" }] },
-  { by: "kai", frames: [{ img: a("chair-dark.webp"), text: "Cocoa bouclé render" }] },
+  { by: "mina", frames: [{ img: a("photos/room-dining.webp"), text: "Location scout for the winter series" }, { img: a("photos/still-desk.webp"), text: "Set for the final shot" }] },
+  { by: "noah", frames: [{ img: a("photos/still-lake.webp"), text: "Scanning last week's rolls" }, { img: a("photos/still-hills.webp"), text: "Frame 21 is the one" }] },
+  { by: "kai", frames: [{ img: a("photos/forma-oat.webp"), text: "Chair study, day 3" }] },
   { by: "ama", frames: [{ art: 7, text: "Specimen proofs are in" }] },
-  { by: "lou", frames: [{ img: a("vase.webp"), text: "Kiln opening day" }, { img: a("bowl.webp"), text: "(Also, lunch)" }] },
+  { by: "lou", frames: [{ img: a("photos/ceramics.webp"), text: "Kiln opening day" }, { img: a("photos/food-salad.webp"), text: "(Also, lunch)" }] },
 ];
 
 export const seedThreads: Record<string, Msg[]> = {

@@ -190,7 +190,7 @@ export const route = (path: string) =>
 
 export function projectArtwork(slug: string) {
   const src = asset(slug + ".webp");
-  const width = ["finance", "food", "stays"].includes(slug) ? 762 : 881;
+  const width = ["finance", "food", "stays"].includes(slug) ? 1524 : 1762;
   return {
     src,
     srcSet: `${asset(slug + "-mobile.webp")} 460w, ${asset(slug + "-tablet.webp")} 680w, ${src} ${width}w`,

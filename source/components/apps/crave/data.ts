@@ -48,14 +48,14 @@ export const restaurants: Restaurant[] = [
     fee: 0,
     price: "$$",
     distance: "0.8 mi",
-    cover: a("food.webp"),
+    cover: a("photos/food-spread.webp"),
     offer: "Free delivery",
     tags: ["Burgers", "American", "Late night"],
     menu: [
       {
         section: "Burgers",
         dishes: [
-          { id: "b1", name: "The Double Smash", desc: "Two smashed patties, American cheese, pickles, house sauce, potato bun.", price: 14.5, img: a("dish-burger.webp"), popular: true, tags: ["Most ordered"], groups: [
+          { id: "b1", name: "The Double Smash", desc: "Two smashed patties, American cheese, pickles, house sauce, potato bun.", price: 14.5, img: a("photos/dish-burger.webp"), popular: true, tags: ["Most ordered"], groups: [
             { name: "Doneness", required: true, max: 1, options: [{ name: "Medium", price: 0 }, { name: "Well done", price: 0 }] },
             { name: "Add-ons", required: false, max: 3, options: [{ name: "Bacon", price: 2.5 }, { name: "Fried egg", price: 1.5 }, { name: "Jalapeños", price: 0.75 }, { name: "Extra cheese", price: 1 }] },
             { name: "Make it a meal", required: false, max: 1, options: [{ name: "Fries + drink", price: 5 }] },
@@ -70,7 +70,7 @@ export const restaurants: Restaurant[] = [
       {
         section: "Sides",
         dishes: [
-          { id: "s1", name: "Shoestring Fries", desc: "Sea salt, rosemary.", price: 4.5, img: a("dish-fries.webp"), popular: true, groups: [size] },
+          { id: "s1", name: "Shoestring Fries", desc: "Sea salt, rosemary.", price: 4.5, img: a("photos/dish-fries.webp"), popular: true, groups: [size] },
           { id: "s2", name: "Onion Rings", desc: "Beer battered, smoked aioli.", price: 5.5, tone: "#d9a35b" },
         ],
       },
@@ -93,14 +93,14 @@ export const restaurants: Restaurant[] = [
     fee: 1.99,
     price: "$$",
     distance: "1.6 mi",
-    cover: a("pizza.webp"),
+    cover: a("photos/dish-knots.webp"),
     offer: "20% off first order",
     tags: ["Pizza", "Italian", "Wood-fired"],
     menu: [
       {
         section: "Wood-fired pizza",
         dishes: [
-          { id: "p1", name: "Margherita", desc: "San Marzano, fior di latte, basil, olive oil.", price: 16, img: a("dish-pizza.webp"), popular: true, tags: ["Most ordered", "Vegetarian"], groups: [
+          { id: "p1", name: "Margherita", desc: "San Marzano, fior di latte, basil, olive oil.", price: 16, img: a("photos/dish-pizza.webp"), popular: true, tags: ["Most ordered", "Vegetarian"], groups: [
             { name: "Size", required: true, max: 1, options: [{ name: '12"', price: 0 }, { name: '16"', price: 6 }] },
             { name: "Crust", required: true, max: 1, options: [{ name: "Classic", price: 0 }, { name: "Gluten-free", price: 3 }] },
             { name: "Extra toppings", required: false, max: 4, options: [{ name: "Burrata", price: 4 }, { name: "Prosciutto", price: 3.5 }, { name: "Hot honey", price: 1 }, { name: "Mushrooms", price: 2 }] },
@@ -114,7 +114,7 @@ export const restaurants: Restaurant[] = [
       {
         section: "Small plates",
         dishes: [
-          { id: "sp1", name: "Garlic Knots", desc: "Parmesan, parsley, marinara.", price: 7, img: a("dish-oven.webp") },
+          { id: "sp1", name: "Pizza Bianca", desc: "Garlic, rosemary, olive oil, sea salt.", price: 7, img: a("photos/dish-knots.webp") },
           { id: "sp2", name: "Caesar", desc: "Little gem, anchovy dressing, crumbs.", price: 11, tone: "#9fbf6a" },
         ],
       },
@@ -130,13 +130,13 @@ export const restaurants: Restaurant[] = [
     fee: 2.49,
     price: "$$",
     distance: "1.2 mi",
-    cover: a("bowl.webp"),
+    cover: a("photos/food-bowl.webp"),
     tags: ["Ramen", "Japanese", "Noodles"],
     menu: [
       {
         section: "Ramen",
         dishes: [
-          { id: "r1", name: "Tonkotsu Classic", desc: "18-hour pork broth, chashu, ajitama egg, scallion.", price: 17, img: a("dish-ramen.webp"), popular: true, tags: ["Most ordered"], groups: [
+          { id: "r1", name: "Tonkotsu Classic", desc: "18-hour pork broth, chashu, ajitama egg, scallion.", price: 17, img: a("photos/dish-ramen.webp"), popular: true, tags: ["Most ordered"], groups: [
             { name: "Noodle firmness", required: true, max: 1, options: [{ name: "Soft", price: 0 }, { name: "Regular", price: 0 }, { name: "Firm", price: 0 }] },
             { name: "Spice level", required: true, max: 1, options: [{ name: "None", price: 0 }, { name: "Medium", price: 0 }, { name: "Hot", price: 0 }] },
             { name: "Extras", required: false, max: 3, options: [{ name: "Extra chashu", price: 4 }, { name: "Ajitama egg", price: 2 }, { name: "Corn butter", price: 1.5 }] },
@@ -145,7 +145,7 @@ export const restaurants: Restaurant[] = [
           { id: "r3", name: "Miso Veggie", desc: "Red miso, roasted squash, tofu, sesame.", price: 15, tone: "#d38b3b", tags: ["Vegan"] },
         ],
       },
-      { section: "Sides", dishes: [{ id: "k1", name: "Ajitama Eggs (2)", desc: "Soy-marinated jammy eggs.", price: 4, img: a("dish-egg.webp") }, { id: "k2", name: "Gyoza (6)", desc: "Pork and cabbage, chilli oil.", price: 8, tone: "#e3c18e" }] },
+      { section: "Sides", dishes: [{ id: "k1", name: "Ajitama Eggs (2)", desc: "Soy-marinated jammy eggs.", price: 4, img: a("photos/dish-egg.webp") }, { id: "k2", name: "Gyoza (6)", desc: "Pork and cabbage, chilli oil.", price: 8, tone: "#e3c18e" }] },
     ],
   },
   {
@@ -258,7 +258,7 @@ export const usd = (n: number) => "$" + n.toFixed(2);
 const pastOrder: Order = {
   id: "CR-20418",
   rid: "fuoco",
-  lines: [{ key: "p1-a", rid: "fuoco", dishId: "p1", name: "Margherita", qty: 1, unit: 16, choices: ['12"', "Classic"], img: a("dish-pizza.webp") }, { key: "sp1-a", rid: "fuoco", dishId: "sp1", name: "Garlic Knots", qty: 1, unit: 7, choices: [], img: a("dish-oven.webp") }],
+  lines: [{ key: "p1-a", rid: "fuoco", dishId: "p1", name: "Margherita", qty: 1, unit: 16, choices: ['12"', "Classic"], img: a("photos/dish-pizza.webp") }, { key: "sp1-a", rid: "fuoco", dishId: "sp1", name: "Pizza Bianca", qty: 1, unit: 7, choices: [], img: a("photos/dish-knots.webp") }],
   total: 31.4,
   placed: new Date(TODAY + "T19:12:00").getTime() - 5 * 864e5,
   stage: 4,

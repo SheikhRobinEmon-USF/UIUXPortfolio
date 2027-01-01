@@ -218,7 +218,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
               }}
             >
               <Icon name="search" size={26} />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search walnut, lighting, bouclé…" aria-label="Search products" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search oak, lighting, bouclé…" aria-label="Search products" />
               <button type="button" className="kit-icon-btn" onClick={onClose} aria-label="Close search">
                 <Icon name="close" />
               </button>
@@ -236,7 +236,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
                   </div>
                   <div>
                     <h3>Trending</h3>
-                    {["bouclé", "travertine", "walnut", "gift under $100"].map((r) => (
+                    {["bouclé", "stoneware", "oak", "gift under $100"].map((r) => (
                       <button key={r} onClick={() => submit(r.replace("gift under $100", "tote"))}>
                         <Icon name="sparkle" size={16} /> {r}
                       </button>
@@ -257,7 +257,7 @@ function Search({ open, onClose, go }: { open: boolean; onClose: () => void; go:
                         </span>
                       </motion.button>
                     ))}
-                    {!results.length && <p className="at-muted">Try “lamp”, “walnut” or “tote”.</p>}
+                    {!results.length && <p className="at-muted">Try “lamp”, “oak” or “tote”.</p>}
                   </div>
                 </div>
               )}
@@ -420,13 +420,13 @@ function Home({ go, quick }: { go: (p: Page) => void; quick: (p: Product) => voi
 
       <section className="at-story">
         <Reveal className="at-story-img">
-          <img src={stories[1].img} alt="Walnut stool and fluted side table in afternoon light" loading="lazy" />
+          <img src={stories[1].img} alt="Oak bedside table with books" loading="lazy" />
         </Reveal>
         <div className="at-story-copy">
           <span className="at-kicker">Maker spotlight</span>
-          <SplitText as="h2" text="Holz & Hand make our walnut tables in Vienna." />
+          <SplitText as="h2" text="Holz & Hand make our oak furniture in Vienna." />
           <Reveal delay={0.2}>
-            <p>A three-person workshop that builds each table from solid, FSC-certified walnut. No veneers, and each top is oiled by hand before it ships.</p>
+            <p>A three-person workshop that builds our stools and tables from solid, FSC-certified oak. No veneers, and each piece is oiled by hand before it ships.</p>
             <div className="at-story-actions">
               <button className="at-btn" onClick={() => go({ name: "product", id: "arch" })}>Shop the Arch Stool</button>
               <button className="at-link" onClick={() => go({ name: "product", id: "column" })}>Column Side Table →</button>
@@ -482,13 +482,13 @@ function Shop({ cat, q, go, quick }: { cat?: string; q?: string; go: (p: Page) =
   useEffect(() => {
     setQuery(q || "");
   }, [q]);
-  const materials = ["Walnut", "Bouclé", "Glass", "Clay", "Canvas", "Steel"];
+  const materials = ["Oak", "Bouclé", "Steel", "Stoneware", "Canvas"];
   const list = useMemo(() => {
     let l = products.filter(
       (p) =>
         (!cats.length || cats.includes(p.cat)) &&
         (!bands.length || bands.some((b) => PRICE_BANDS.find((x) => x.label === b)!.test(p.price))) &&
-        (!mats.length || mats.some((m) => (p.material + p.name).toLowerCase().includes(m.toLowerCase().replace("clay", "terracotta").replace("glass", "glass")))) &&
+        (!mats.length || mats.some((m) => (p.material + p.name).toLowerCase().includes(m.toLowerCase()))) &&
         (!query || (p.name + p.material + p.cat + p.maker).toLowerCase().includes(query.toLowerCase())),
     );
     if (sort === "low") l = [...l].sort((a, b) => a.price - b.price);
